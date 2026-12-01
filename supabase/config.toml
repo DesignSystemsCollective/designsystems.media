@@ -256,6 +256,10 @@ pass = "env(RESEND_SMTP_PASS)"
 admin_email = "env(RESEND_SENDER_EMAIL)"
 sender_name = "designsystems.media"
 
+[auth.email.template.confirmation]
+subject = "Confirm your email address"
+content_path = "./supabase/templates/confirmation.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
