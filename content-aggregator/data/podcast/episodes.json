@@ -1,5 +1,33 @@
 [
   {
+    "title": "What do the Config India announcements mean for design systems?",
+    "description": "<p>Live recording of the fortnightly podcast Design Systems WTF, where Luke Murphy and Michelle Chin attempt to combat all the amazing wtf in design systems. In each episode, they answer a single question around design system troubles with a Q&A from the live audience.</p><p>Config India happened in Bengaluru last month, and this one was packed with design system goodies — guidelines and Specs in open beta, code layers released, Figma MCP updates, and a preview of centralized design systems. Now the dust has settled, Luke and Michelle run through what the announcements actually mean for design system folks, whether markdown is really the right home for your guidance, and if Figma can ever be a tool for people who aren't designers.</p><p>Show notes</p><ul><li><a href='https://forum.figma.com/product-updates-3/here-s-everything-from-config-india-2026-59008'>Here's everything from Config India 2026</a></li><li><a href='https://www.figma.com/release-notes/'>Figma release notes</a></li><li><a href='https://help.figma.com/hc/en-us/articles/43509372175511-Add-guidelines-files-to-a-design-library'>Add guidelines files to a design library</a></li><li><a href='https://dessn.com/'>Dessn</a></li><li><a href='https://github.com/southleft/figma-console-mcp'>Figma Console MCP</a></li><li><a href='https://payloadcms.com/'>Payload</a></li><li><a href='https://report.zeroheight.com/2027'>Design Systems Report 2027 survey</a></li><li><a href='https://designsystemdocspec.org/'>Design System Documentation Spec</a></li><li><a href='https://www.w3.org/community/designsystemdocs/'>W3C Design System Documentation Community Group</a></li><li><a href='https://bsky.app/profile/lurkmurphy.bsky.social'>Luke on Bluesky</a></li><li><a href='https://bsky.app/profile/soysaucechin.bsky.social'>Michelle on Bluesky</a></li><li>Email: <a href='mailto:community@zeroheight.com'>community@zeroheight.com</a></li></ul>",
+    "podcastTitle": "Design Systems WTF",
+    "episodeUrl": "https://www.buzzsprout.com/2254397/episodes/20201893-what-do-the-config-india-announcements-mean-for-design-systems.mp3",
+    "audioUrl": "https://www.buzzsprout.com/2254397/episodes/20201893-what-do-the-config-india-announcements-mean-for-design-systems.mp3",
+    "publishedAt": "2026-12-01T04:00:00.000Z",
+    "duration": "0:45:45",
+    "durationSeconds": 2745,
+    "episodeImageUrl": null,
+    "podcastImageUrl": "https://storage.buzzsprout.com/lfy7n364re5jkxhdfkrgeyersyrv?.jpg",
+    "thumbnails": {
+      "high": {
+        "url": "https://storage.buzzsprout.com/lfy7n364re5jkxhdfkrgeyersyrv?.jpg"
+      },
+      "maxres": {
+        "url": "https://storage.buzzsprout.com/lfy7n364re5jkxhdfkrgeyersyrv?.jpg"
+      }
+    },
+    "feedUrl": "https://rss.buzzsprout.com/2254397.rss",
+    "feedId": 6628981,
+    "episodeId": 63981895552,
+    "guid": "Buzzsprout-20201893",
+    "season": 2,
+    "episode": 68,
+    "explicit": false,
+    "type": "full"
+  },
+  {
     "title": "Enabling Brands w/ Dimitri Otero | Wireframe Live",
     "description": "<p><a href='https://youtube.com/@designsyshouse'>https://youtube.com/@designsyshouse</a></p>\n",
     "podcastTitle": "Wireframe by Design Systems House",
