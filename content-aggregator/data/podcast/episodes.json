@@ -1,5 +1,33 @@
 [
   {
+    "title": "We’re Not Finished w/ Steven Wakabayashi | Wireframe Live",
+    "description": "<p><a href='https://youtube.com/@designsyshouse'>https://youtube.com/@designsyshouse</a></p>\n",
+    "podcastTitle": "Wireframe by Design Systems House",
+    "episodeUrl": "https://mcdn.podbean.com/mf/web/vd1y9q9otm5cqwip/yt_video_sVANkAPDb2g_rraggk.mp3",
+    "audioUrl": "https://mcdn.podbean.com/mf/web/vd1y9q9otm5cqwip/yt_video_sVANkAPDb2g_rraggk.mp3",
+    "publishedAt": "2026-12-01T21:38:29.000Z",
+    "duration": "1:02:03",
+    "durationSeconds": 3723,
+    "episodeImageUrl": "https://pbcdn1.podbean.com/imglogo/ep-logo/pbblog20951198/906cf88f4c9b8442100b94e75cd957dc.jpg",
+    "podcastImageUrl": "https://pbcdn1.podbean.com/imglogo/image-logo/20951198/album-cover.png",
+    "thumbnails": {
+      "high": {
+        "url": "https://pbcdn1.podbean.com/imglogo/ep-logo/pbblog20951198/906cf88f4c9b8442100b94e75cd957dc.jpg"
+      },
+      "maxres": {
+        "url": "https://pbcdn1.podbean.com/imglogo/image-logo/20951198/album-cover.png"
+      }
+    },
+    "feedUrl": "https://feed.podbean.com/designsyshouse/feed.xml",
+    "feedId": 7394197,
+    "episodeId": 64035823598,
+    "guid": "yt:video:sVANkAPDb2g",
+    "season": null,
+    "episode": null,
+    "explicit": false,
+    "type": "full"
+  },
+  {
     "title": "What do the Config India announcements mean for design systems?",
     "description": "<p>Live recording of the fortnightly podcast Design Systems WTF, where Luke Murphy and Michelle Chin attempt to combat all the amazing wtf in design systems. In each episode, they answer a single question around design system troubles with a Q&A from the live audience.</p><p>Config India happened in Bengaluru last month, and this one was packed with design system goodies — guidelines and Specs in open beta, code layers released, Figma MCP updates, and a preview of centralized design systems. Now the dust has settled, Luke and Michelle run through what the announcements actually mean for design system folks, whether markdown is really the right home for your guidance, and if Figma can ever be a tool for people who aren't designers.</p><p>Show notes</p><ul><li><a href='https://forum.figma.com/product-updates-3/here-s-everything-from-config-india-2026-59008'>Here's everything from Config India 2026</a></li><li><a href='https://www.figma.com/release-notes/'>Figma release notes</a></li><li><a href='https://help.figma.com/hc/en-us/articles/43509372175511-Add-guidelines-files-to-a-design-library'>Add guidelines files to a design library</a></li><li><a href='https://dessn.com/'>Dessn</a></li><li><a href='https://github.com/southleft/figma-console-mcp'>Figma Console MCP</a></li><li><a href='https://payloadcms.com/'>Payload</a></li><li><a href='https://report.zeroheight.com/2027'>Design Systems Report 2027 survey</a></li><li><a href='https://designsystemdocspec.org/'>Design System Documentation Spec</a></li><li><a href='https://www.w3.org/community/designsystemdocs/'>W3C Design System Documentation Community Group</a></li><li><a href='https://bsky.app/profile/lurkmurphy.bsky.social'>Luke on Bluesky</a></li><li><a href='https://bsky.app/profile/soysaucechin.bsky.social'>Michelle on Bluesky</a></li><li>Email: <a href='mailto:community@zeroheight.com'>community@zeroheight.com</a></li></ul>",
     "podcastTitle": "Design Systems WTF",
