@@ -12,7 +12,7 @@ if (!ACCOUNTS_ENABLED) {
 const title = "Sign in";
 ---
 
-<BaseLayout sidebar={false} metadataProps={{ title }}>
+<BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
   <Title>{title}</Title>
   <div class="account-form-wrapper">
     <form id="sign-in-form" class="account-form">

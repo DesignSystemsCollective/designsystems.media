@@ -12,7 +12,7 @@ if (!ACCOUNTS_ENABLED) {
 const title = "Sign up";
 ---
 
-<BaseLayout sidebar={false} metadataProps={{ title }}>
+<BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
   <Title>{title}</Title>
   <div class="account-form-wrapper">
     <form id="sign-up-form" class="account-form">

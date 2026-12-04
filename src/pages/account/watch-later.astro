@@ -49,7 +49,7 @@ const lookup = [
 ];
 ---
 
-<BaseLayout sidebar={true} metadataProps={{ title }}>
+<BaseLayout sidebar={true} metadataProps={{ title, noindex: true }}>
   <Fragment slot="sidebar"><AccountSidebar active="watch-later" /></Fragment>
   <Title>{title}</Title>
   <p id="watch-later-empty" class="watch-later-empty" hidden>

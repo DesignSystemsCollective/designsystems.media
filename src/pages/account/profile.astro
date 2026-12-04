@@ -13,7 +13,7 @@ if (!ACCOUNTS_ENABLED) {
 const title = "Profile";
 ---
 
-<BaseLayout sidebar={true} metadataProps={{ title }}>
+<BaseLayout sidebar={true} metadataProps={{ title, noindex: true }}>
   <Fragment slot="sidebar"><AccountSidebar active="profile" /></Fragment>
   <Title>{title}</Title>
   <div class="account-form-wrapper" id="profile-wrapper" hidden>
