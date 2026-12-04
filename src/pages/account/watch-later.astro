@@ -20,8 +20,7 @@ const title = "Watch Later";
 // needs. The client only has the signed-in user's list of (type, slug)
 // pairs (from Supabase) - this map is what turns those into titles,
 // images and hrefs without a second backend.
-const videos = await getVideoEntries();
-const podcasts = await getPodcastEntries();
+const [videos, podcasts] = await Promise.all([getVideoEntries(), getPodcastEntries()]);
 
 const lookup = [
   ...videos.map((entry) => ({
