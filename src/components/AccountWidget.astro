@@ -122,6 +122,7 @@
 
 <script>
   import { supabase } from "../lib/supabase/client";
+  import { bindSignOutButton } from "../lib/supabase/signOut";
   import type { Session } from "@supabase/supabase-js";
 
   const widget = document.querySelector<HTMLElement>(".account-widget");
@@ -161,14 +162,7 @@
     }
   });
 
-  signOutBtn?.addEventListener("click", async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (err) {
-      console.error("Failed to sign out", err);
-    }
-    window.location.href = "/";
-  });
+  bindSignOutButton(signOutBtn);
 
   supabase.auth
     .getSession()

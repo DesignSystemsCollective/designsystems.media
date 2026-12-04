@@ -175,6 +175,7 @@ const { active } = Astro.props;
 
 <script>
   import { supabase } from "../lib/supabase/client";
+  import { bindSignOutButton } from "../lib/supabase/signOut";
 
   // Scoped to this component's own root - AccountWidget.astro (the header
   // dropdown) reuses the same [data-account-initial]/[data-signout]
@@ -210,14 +211,7 @@ const { active } = Astro.props;
     }
   }
 
-  signOutBtn?.addEventListener("click", async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (err) {
-      console.error("Failed to sign out", err);
-    }
-    window.location.href = "/";
-  });
+  bindSignOutButton(signOutBtn);
 
   loadIdentity();
 </script>
