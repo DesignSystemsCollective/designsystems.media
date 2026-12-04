@@ -37,7 +37,7 @@ left unclear - this is as much a copy review as a function check.
       both before submit (client-side) and if the client check is bypassed
       (confirms the database constraint is also doing its job).
 - [ ] **Public profile.** Turn "Make my profile public" on, save, and
-      confirm `/u/<handle>/` now loads (in a private/incognito window, so
+      confirm `/@<handle>/` now loads (in a private/incognito window, so
       it's not just your own session's access). Turn it back off and
       confirm the same URL now 404s.
 - [ ] **Forgot password.** `/account/forgot-password/` with the account's
@@ -58,7 +58,7 @@ left unclear - this is as much a copy review as a function check.
 - [ ] **Delete account.** `/account/settings/`: the delete button stays
       disabled until "delete" is typed. After deleting, you're signed out
       and sent to sign-in with a notice.
-- [ ] **`/u/<handle>` for a deleted user.** The handle that belonged to the
+- [ ] **`/@<handle>` for a deleted user.** The handle that belonged to the
       deleted account now 404s, the same as a handle nobody has ever used.
 
 ## Not covered here

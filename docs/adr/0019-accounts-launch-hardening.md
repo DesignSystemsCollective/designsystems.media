@@ -11,7 +11,7 @@ User accounts (PR #105) ship behind `ACCOUNTS_ENABLED`. A review before turning 
 1. **No way back into an account.** There was no password reset, so a forgotten password meant a lost account. There was also no way to delete an account.
 2. **An open redirect on sign-in.** `?redirect=` was checked with `startsWith("/") && !startsWith("//")`. Browsers read a backslash as a slash, so `/\evil.com` passed the check and navigated to another site.
 3. **Profile rules lived only in the browser.** The handle `pattern` was an HTML attribute (and the old value, `[a-z0-9-]+`, is a syntax error under the `v` flag browsers now use, so browsers ignored it). Anyone with the public anon key could store any handle, in any case, with no length limits on name or bio.
-4. **Profile pages could be indexed, and failed badly.** `/u/<handle>` and the account pages had no `noindex` (`BaseLayout` did not pass the `noindex` prop through to `Metadata`). The profile route also ignored Supabase errors, so an outage answered 404 for profiles that exist.
+4. **Profile pages could be indexed, and failed badly.** `/@<handle>` and the account pages had no `noindex` (`BaseLayout` did not pass the `noindex` prop through to `Metadata`). The profile route also ignored Supabase errors, so an outage answered 404 for profiles that exist.
 
 ## Decision
 
@@ -23,7 +23,7 @@ User accounts (PR #105) ship behind `ACCOUNTS_ENABLED`. A review before turning 
 
 **Account deletion through a database function, not a server endpoint.** Migration `20261204011600_delete_my_account.sql` adds `public.delete_my_account()` (`security definer`). It deletes only the row for `auth.uid()`, which cascades to `profiles` and `watch_later`. Execute is granted to `authenticated` only. The alternative was a Netlify function using the service-role key. That would put an all-powerful key in the hosting environment and add a route to secure, so it was not chosen. `/account/settings/` asks the person to type "delete" before the button enables.
 
-**Indexing.** `BaseLayout` now forwards `noindex`. Every account page and `/u/<handle>` sends `noindex`, and the sitemap excludes `/account/` and `/u/`.
+**Indexing.** `BaseLayout` now forwards `noindex`. Every account page and `/@<handle>` sends `noindex`, and the sitemap excludes `/account/` and `/@`.
 
 **Profile route behavior.** A lookup error returns 503 with `Retry-After` and `no-store`. A missing or impossible handle returns 404 with `no-store`. A found profile is cached at the CDN for 60 seconds (plus 60 seconds stale-while-revalidate) through `Netlify-CDN-Cache-Control`, and browsers always revalidate.
 

@@ -35,11 +35,11 @@ Migration `20261204020000_profile_is_public.sql` adds
 `is_public` is true or the row belongs to the caller. The local database
 had zero existing profile rows at the time this was written, so there was
 no real migration-time choice to make about legacy data - defaulting
-everyone to private was the only reasonable default regardless. `/u/<handle>`
+everyone to private was the only reasonable default regardless. `/@<handle>`
 needed no code change: it already queries with the anon key, so RLS alone
 makes a private profile come back exactly like a handle nobody has taken
 (`{ data: null, error: null }`), which was already the 404 branch. The
-profile form gained an "is_public" checkbox and only shows the `/u/...`
+profile form gained an "is_public" checkbox and only shows the `/@...`
 link while it's on.
 
 **Privacy policy and terms are a disclosed draft, not a compliance claim.**

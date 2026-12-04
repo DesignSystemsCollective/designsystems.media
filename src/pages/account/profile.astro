@@ -76,7 +76,7 @@ const title = "Profile";
       <button type="submit">Save</button>
     </form>
     <p class="account-form-switch" id="profile-public-link-row" hidden>
-      Public profile: <a id="profile-public-link" href="/">/u/...</a>
+      Public profile: <a id="profile-public-link" href="/">/@...</a>
     </p>
   </div>
 </BaseLayout>
@@ -177,8 +177,8 @@ const title = "Profile";
   // supabase/migrations/20261204020000_profile_is_public.sql.
   function updatePublicLink(handle: string, isPublic: boolean) {
     if (publicLink) {
-      publicLink.href = `/u/${handle}/`;
-      publicLink.textContent = `/u/${handle}/`;
+      publicLink.href = `/@${handle}/`;
+      publicLink.textContent = `/@${handle}/`;
     }
     if (publicLinkRow) publicLinkRow.hidden = !isPublic;
   }

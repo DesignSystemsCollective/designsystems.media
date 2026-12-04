@@ -16,12 +16,13 @@ export default defineConfig({
         // /dev/ - internal-only pages (e.g. the visual-regression card
         // fixture route added in Phase 6a) that should never be indexed
         // or listed.
-        // /account/ and /u/ - signed-in pages and user-generated profiles.
+        // /account/ and /@ - signed-in pages and user-generated profiles.
         // They also send noindex, but there is no reason to list them.
         return (
           !/video/.test(page) &&
           !/\/dev\//.test(page) &&
-          !/\/(account|u)\//.test(page)
+          !/\/account\//.test(page) &&
+          !/\/@/.test(page)
         );
       },
     }),

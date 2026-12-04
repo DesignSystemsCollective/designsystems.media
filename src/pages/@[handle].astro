@@ -9,10 +9,10 @@
 // rewrite layer, which only exists once deployed.
 export const prerender = false;
 
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { supabase } from "../../lib/supabase/client";
-import { ACCOUNTS_ENABLED } from "../../lib/flags";
-import { HANDLE_PATTERN } from "../../lib/profile";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { supabase } from "../lib/supabase/client";
+import { ACCOUNTS_ENABLED } from "../lib/flags";
+import { HANDLE_PATTERN } from "../lib/profile";
 
 if (!ACCOUNTS_ENABLED) {
   return new Response(null, { status: 404 });
