@@ -12,6 +12,7 @@ export const prerender = false;
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { supabase } from "../../lib/supabase/client";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import { HANDLE_PATTERN } from "../../lib/profile";
 
 if (!ACCOUNTS_ENABLED) {
   return new Response(null, { status: 404 });
@@ -19,24 +20,67 @@ if (!ACCOUNTS_ENABLED) {
 
 const { handle } = Astro.params;
 
-const { data: profile } = handle
-  ? await supabase
-      .from("profiles")
-      .select("handle, display_name, bio")
-      .eq("handle", handle)
-      .maybeSingle()
-  : { data: null };
+// A handle that cannot exist (wrong characters or length) is a 404 without
+// asking the database.
+const isPossibleHandle = !!handle && HANDLE_PATTERN.test(handle);
 
-if (!profile) {
-  Astro.response.status = 404;
+let profile: { handle: string; display_name: string | null; bio: string | null } | null =
+  null;
+let unavailable = false;
+
+if (isPossibleHandle) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("handle, display_name, bio")
+    .eq("handle", handle)
+    .maybeSingle();
+
+  // maybeSingle() returns { data: null, error: null } for "no such handle",
+  // so a non-null error means the lookup itself failed (Supabase down,
+  // timeout, rate limit). That is a 503, not a 404 - otherwise real profiles
+  // would answer "not found" during an outage and search engines or link
+  // checkers could treat them as gone.
+  if (error) {
+    unavailable = true;
+  } else {
+    profile = data;
+  }
 }
 
-const title = profile ? profile.display_name || profile.handle : "Profile not found";
+if (unavailable) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "30");
+} else if (!profile) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else {
+  // This route runs as a Netlify Function on every request. Let the CDN
+  // keep a profile for a minute (plus a minute of stale-while-revalidate)
+  // so a burst of visits does not become a burst of function runs and
+  // Supabase queries. Browsers always revalidate. Kept short so an edited
+  // or deleted profile disappears quickly.
+  Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  Astro.response.headers.set(
+    "Netlify-CDN-Cache-Control",
+    "public, s-maxage=60, stale-while-revalidate=60"
+  );
+}
+
+const title = unavailable
+  ? "Profile unavailable"
+  : profile
+    ? profile.display_name || profile.handle
+    : "Profile not found";
 ---
 
-<BaseLayout sidebar={false} metadataProps={{ title }}>
+<BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
   {
-    profile ? (
+    unavailable ? (
+      <p class="public-profile-not-found" role="status">
+        We couldn't load this profile right now. Try again in a moment.
+      </p>
+    ) : profile ? (
       <div class="public-profile">
         <div class="public-profile-avatar">
           {(profile.display_name || profile.handle).charAt(0).toUpperCase()}
