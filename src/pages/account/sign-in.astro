@@ -89,6 +89,7 @@ const title = "Sign in";
 
 <script>
   import { supabase } from "../../lib/supabase/client";
+  import { safeLocalPath } from "../../lib/safeRedirect";
 
   const form = document.querySelector<HTMLFormElement>("#sign-in-form");
   const errorEl = document.querySelector<HTMLElement>("#sign-in-error");
@@ -122,11 +123,14 @@ const title = "Sign in";
       return;
     }
 
-    // Only ever redirect to a local path - "redirect" comes from the URL's
-    // query string, so treat it as untrusted (an attacker-crafted link
-    // could otherwise bounce a signed-in user to an external site).
+    // "redirect" comes from the URL's query string, so it is untrusted (an
+    // attacker-crafted link could otherwise bounce a signed-in user to an
+    // external site). safeLocalPath only returns a path on our own origin.
     const redirect = new URLSearchParams(window.location.search).get("redirect");
-    const isSafeLocalPath = redirect?.startsWith("/") && !redirect.startsWith("//");
-    window.location.href = isSafeLocalPath ? redirect : "/account/profile/";
+    window.location.href = safeLocalPath(
+      redirect,
+      window.location.origin,
+      "/account/profile/"
+    );
   });
 </script>
