@@ -24,7 +24,13 @@ const title = "Profile";
   <Fragment slot="sidebar"><AccountSidebar active="profile" /></Fragment>
   <Title>{title}</Title>
   <div class="account-form-wrapper" id="profile-wrapper" hidden>
-    <form id="profile-form" class="account-form">
+    {/* novalidate: the pattern/minlength/maxlength attributes below exist for
+    their a11y hints and as a backstop, but native constraint validation would
+    otherwise block submit before normalizeHandle()/validateHandle() run,
+    so an uppercase handle (which gets lowercased on submit) never reaches
+    its own plain-English error message - the browser's native tooltip
+    would show instead. */}
+    <form id="profile-form" class="account-form" novalidate>
       <label for="handle">Handle</label>
       <input
         id="handle"
