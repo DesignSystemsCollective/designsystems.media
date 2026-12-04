@@ -29,17 +29,24 @@ let profile: { handle: string; display_name: string | null; bio: string | null }
 let unavailable = false;
 
 if (isPossibleHandle) {
+  // This route always queries with the anon key, so row-level security
+  // (see supabase/migrations/20261204020000_profile_is_public.sql) already
+  // keeps a private profile out of the result - there is no is_public
+  // filter to add here. A private handle therefore comes back exactly like
+  // a handle nobody has taken: { data: null, error: null }, and falls into
+  // the 404 branch below.
   const { data, error } = await supabase
     .from("profiles")
     .select("handle, display_name, bio")
     .eq("handle", handle)
     .maybeSingle();
 
-  // maybeSingle() returns { data: null, error: null } for "no such handle",
-  // so a non-null error means the lookup itself failed (Supabase down,
-  // timeout, rate limit). That is a 503, not a 404 - otherwise real profiles
-  // would answer "not found" during an outage and search engines or link
-  // checkers could treat them as gone.
+  // maybeSingle() returns { data: null, error: null } for "no such handle"
+  // (or a handle that exists but isn't public), so a non-null error means
+  // the lookup itself failed (Supabase down, timeout, rate limit). That is
+  // a 503, not a 404 - otherwise real profiles would answer "not found"
+  // during an outage and search engines or link checkers could treat them
+  // as gone.
   if (error) {
     unavailable = true;
   } else {

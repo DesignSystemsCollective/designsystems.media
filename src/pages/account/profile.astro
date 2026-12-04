@@ -55,12 +55,21 @@ const title = "Profile";
       <label for="bio">Bio</label>
       <textarea id="bio" name="bio" rows="4" maxlength={BIO_MAX}></textarea>
 
+      <label class="account-form-checkbox" for="is_public">
+        <input id="is_public" name="is_public" type="checkbox" />
+        Make my profile public
+      </label>
+      <p class="account-form-hint">
+        Off by default. While off, no one but you can see your handle,
+        display name, or bio.
+      </p>
+
       <p class="account-form-error" id="profile-error" hidden></p>
       <p class="account-form-success" id="profile-success" hidden></p>
 
       <button type="submit">Save</button>
     </form>
-    <p class="account-form-switch">
+    <p class="account-form-switch" id="profile-public-link-row" hidden>
       Public profile: <a id="profile-public-link" href="/">/u/...</a>
     </p>
   </div>
@@ -126,6 +135,16 @@ const title = "Profile";
     font-size: var(--font-size-14);
     color: var(--tx-2);
   }
+  .account-form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-size: var(--font-size-16);
+    color: var(--body-text);
+  }
+  .account-form-checkbox input {
+    width: auto;
+  }
 </style>
 
 <script>
@@ -143,6 +162,20 @@ const title = "Profile";
   const publicLink = document.querySelector<HTMLAnchorElement>(
     "#profile-public-link"
   );
+  const publicLinkRow = document.querySelector<HTMLElement>(
+    "#profile-public-link-row"
+  );
+
+  // The link is only meaningful (and only resolves to something other than
+  // a 404) once the profile is public - see
+  // supabase/migrations/20261204020000_profile_is_public.sql.
+  function updatePublicLink(handle: string, isPublic: boolean) {
+    if (publicLink) {
+      publicLink.href = `/u/${handle}/`;
+      publicLink.textContent = `/u/${handle}/`;
+    }
+    if (publicLinkRow) publicLinkRow.hidden = !isPublic;
+  }
 
   async function init() {
     let session;
@@ -168,7 +201,7 @@ const title = "Profile";
     try {
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("handle, display_name, bio")
+        .select("handle, display_name, bio, is_public")
         .eq("id", session.user.id)
         .single();
 
@@ -187,11 +220,10 @@ const title = "Profile";
           profile.display_name ?? "";
         (form.elements.namedItem("bio") as HTMLTextAreaElement).value =
           profile.bio ?? "";
+        (form.elements.namedItem("is_public") as HTMLInputElement).checked =
+          !!profile.is_public;
       }
-      if (publicLink) {
-        publicLink.href = `/u/${profile.handle}/`;
-        publicLink.textContent = `/u/${profile.handle}/`;
-      }
+      updatePublicLink(profile.handle, profile.is_public);
       if (wrapper) wrapper.hidden = false;
     } catch (err) {
       console.error("Failed to load profile", err);
@@ -217,6 +249,8 @@ const title = "Profile";
       const bio =
         (form.elements.namedItem("bio") as HTMLTextAreaElement).value.trim() ||
         null;
+      const is_public = (form.elements.namedItem("is_public") as HTMLInputElement)
+        .checked;
 
       // The database enforces the same rules; this check only gives the
       // message sooner.
@@ -232,7 +266,7 @@ const title = "Profile";
       try {
         const { error: updateError } = await supabase
           .from("profiles")
-          .update({ handle, display_name, bio })
+          .update({ handle, display_name, bio, is_public })
           .eq("id", session.user.id);
 
         if (updateError) {
@@ -243,10 +277,7 @@ const title = "Profile";
           return;
         }
 
-        if (publicLink) {
-          publicLink.href = `/u/${handle}/`;
-          publicLink.textContent = `/u/${handle}/`;
-        }
+        updatePublicLink(handle, is_public);
         if (successEl) {
           successEl.textContent = "Saved.";
           successEl.hidden = false;
