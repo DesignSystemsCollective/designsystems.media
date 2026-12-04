@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import AccountSidebar from "../../components/AccountSidebar.astro";
 import Title from "../../components/Title.astro";
+import Turnstile from "../../components/Turnstile.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
 import { NEW_PASSWORD_MIN } from "../../lib/accountSettings";
 
@@ -50,6 +51,8 @@ const title = "Settings";
           required
         />
 
+        <Turnstile />
+
         <p class="account-form-error" id="password-error" role="alert" hidden></p>
         <p class="account-form-success" id="password-success" role="status" hidden></p>
 
@@ -82,6 +85,8 @@ const title = "Settings";
           autocomplete="email"
           required
         />
+
+        <Turnstile withScript={false} />
 
         <p class="account-form-error" id="email-error" role="alert" hidden></p>
         <p class="account-form-success" id="email-success" role="status" hidden></p>
@@ -248,13 +253,22 @@ const title = "Settings";
     }
   }
 
-  async function verifyCurrentPassword(password: string): Promise<boolean> {
-    if (!currentEmail) return false;
+  // Returns the signInWithPassword error, or null when the password is
+  // correct. supabase/config.toml's [auth.captcha] applies to this call
+  // the same as it does to sign-up/sign-in/forgot-password, so it needs
+  // its own Turnstile token - there's no separate "check my password"
+  // endpoint that skips the captcha check.
+  async function verifyCurrentPassword(
+    password: string,
+    captchaToken: string | undefined
+  ): Promise<{ message?: string; status?: number } | null> {
+    if (!currentEmail) return { message: "No active session" };
     const { error } = await supabase.auth.signInWithPassword({
       email: currentEmail,
       password,
+      options: { captchaToken },
     });
-    return !error;
+    return error;
   }
 
   passwordForm?.addEventListener("submit", async (event) => {
@@ -271,6 +285,9 @@ const title = "Settings";
     const confirmNewPassword = (
       passwordForm.elements.namedItem("confirm_new_password") as HTMLInputElement
     ).value;
+    const captchaToken = (
+      passwordForm.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
 
     const problem = validateNewPassword(newPassword, confirmNewPassword);
     if (problem) {
@@ -282,9 +299,10 @@ const title = "Settings";
     }
 
     try {
-      if (!(await verifyCurrentPassword(currentPassword))) {
+      const verifyError = await verifyCurrentPassword(currentPassword, captchaToken);
+      if (verifyError) {
         if (passwordErrorEl) {
-          passwordErrorEl.textContent = "That password is incorrect.";
+          passwordErrorEl.textContent = describeAccountChangeError(verifyError);
           passwordErrorEl.hidden = false;
         }
         return;
@@ -325,11 +343,15 @@ const title = "Settings";
     const newEmail = (
       emailForm.elements.namedItem("new_email") as HTMLInputElement
     ).value.trim();
+    const captchaToken = (
+      emailForm.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
 
     try {
-      if (!(await verifyCurrentPassword(currentPassword))) {
+      const verifyError = await verifyCurrentPassword(currentPassword, captchaToken);
+      if (verifyError) {
         if (emailErrorEl) {
-          emailErrorEl.textContent = "That password is incorrect.";
+          emailErrorEl.textContent = describeAccountChangeError(verifyError);
           emailErrorEl.hidden = false;
         }
         return;

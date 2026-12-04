@@ -1,10 +1,19 @@
 ---
-// Cloudflare Turnstile widget (bot protection on sign-up, forgot-password
-// and sign-in). Rendered implicitly: the data-sitekey div is enough: once
-// solved, Cloudflare's script drops a "cf-turnstile-response" hidden input
-// into it. Each form's own script reads that input and passes its value as
+// Cloudflare Turnstile widget (bot protection on sign-up, forgot-password,
+// sign-in, and the settings page's change-password/change-email forms).
+// Rendered implicitly: the data-sitekey div is enough: once solved,
+// Cloudflare's script drops a "cf-turnstile-response" hidden input into
+// it. Each form's own script reads that input and passes its value as
 // options.captchaToken to the matching supabase.auth call - see
 // supabase/config.toml's [auth.captcha], which is what actually checks it.
+//
+// withScript skips the <script> tag for a second (or later) widget on the
+// same page - Cloudflare's own script auto-renders every .cf-turnstile div
+// it finds, so only one copy of it needs to load per page.
+interface Props {
+  withScript?: boolean;
+}
+const { withScript = true } = Astro.props;
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
 if (!siteKey) {
@@ -16,5 +25,8 @@ if (!siteKey) {
 ---
 
 <div class="cf-turnstile" data-sitekey={siteKey ?? ""}></div>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer
-></script>
+{
+  withScript && (
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+  )
+}
