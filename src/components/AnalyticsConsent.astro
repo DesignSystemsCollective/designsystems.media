@@ -1,0 +1,115 @@
+---
+// Google Analytics consent gate (ADR 0020). GA used to load unconditionally
+// on every page (via astro-google-analytics' <GoogleAnalytics> in
+// Metadata.astro); it no longer does. Nothing from
+// googletagmanager.com loads, and no GA cookie is set, until the visitor
+// accepts. Declining, or just not deciding, means GA never loads at all.
+// The decision is remembered in localStorage so returning visitors aren't
+// asked again.
+const GA_ID = "G-Y71GMYWZL0";
+---
+
+<div id="consent-banner" class="consent-banner" role="dialog" aria-label="Cookie consent" hidden>
+  <p>
+    We use Google Analytics to understand how this site is used. See our
+    <a href="/privacy/">privacy policy</a>.
+  </p>
+  <div class="consent-banner-actions">
+    <button type="button" id="consent-decline">Decline</button>
+    <button type="button" id="consent-accept">Accept</button>
+  </div>
+</div>
+
+<style>
+  .consent-banner {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: var(--space-16);
+    background: var(--sidebar-background);
+    border-top: 1px solid var(--layout-border);
+  }
+  /* Astro's scoped-style attribute raises .consent-banner's specificity
+     enough to beat the browser's own [hidden] { display: none } default -
+     without this, "hidden" stops hiding it once display: flex is set. */
+  .consent-banner[hidden] {
+    display: none;
+  }
+  .consent-banner p {
+    margin: 0;
+    color: var(--tx-2);
+    font-size: var(--font-size-14);
+    max-width: 640px;
+  }
+  .consent-banner a {
+    color: rgb(var(--accent));
+  }
+  .consent-banner-actions {
+    display: flex;
+    gap: var(--space-8);
+    flex-shrink: 0;
+  }
+  .consent-banner-actions button {
+    padding: var(--space-8) var(--space-16);
+    border-radius: var(--radius-6);
+    font-size: var(--font-size-14);
+    cursor: pointer;
+  }
+  #consent-decline {
+    background: none;
+    border: 1px solid var(--layout-border);
+    color: var(--body-text);
+  }
+  #consent-accept {
+    background: rgb(var(--accent));
+    border: none;
+    color: var(--pure-white);
+  }
+  #consent-accept:hover {
+    background: var(--accent-hover);
+  }
+</style>
+
+<script define:vars={{ GA_ID }}>
+  const STORAGE_KEY = "analytics-consent";
+
+  function loadAnalytics() {
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    document.head.appendChild(script);
+
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", GA_ID);
+  }
+
+  const banner = document.getElementById("consent-banner");
+  const decision = localStorage.getItem(STORAGE_KEY);
+
+  if (decision === "accepted") {
+    loadAnalytics();
+  } else if (decision !== "declined" && banner) {
+    banner.hidden = false;
+  }
+
+  document.getElementById("consent-accept")?.addEventListener("click", () => {
+    localStorage.setItem(STORAGE_KEY, "accepted");
+    if (banner) banner.hidden = true;
+    loadAnalytics();
+  });
+
+  document.getElementById("consent-decline")?.addEventListener("click", () => {
+    localStorage.setItem(STORAGE_KEY, "declined");
+    if (banner) banner.hidden = true;
+  });
+</script>

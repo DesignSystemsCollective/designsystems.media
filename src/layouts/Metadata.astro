@@ -3,7 +3,6 @@
 // all pages through the use of the <BaseHead /> component.
 import "../styles/global.css";
 
-import { GoogleAnalytics } from "astro-google-analytics";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { getSiteStats } from "../lib/content-domain";
 
@@ -51,7 +50,6 @@ const metaDescription = dynamicDescription || description;
 
 <meta name="description" content={metaDescription} />
 
-<GoogleAnalytics id="G-Y71GMYWZL0" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

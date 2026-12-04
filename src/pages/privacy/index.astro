@@ -1,6 +1,7 @@
 ---
 import Title from "../../components/Title.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ACCOUNTS_ENABLED } from "../../lib/flags";
 
 const title = "Privacy policy";
 ---
@@ -69,9 +70,16 @@ const title = "Privacy policy";
 
     <h2>Deleting your account</h2>
     <p>
-      You can delete your account at any time from <a
-        href="/account/settings/">account settings</a
-      >. Deleting your account removes your profile and your watch later
+      {
+        ACCOUNTS_ENABLED ? (
+          <>
+            You can delete your account at any time from{" "}
+            <a href="/account/settings/">account settings</a>.
+          </>
+        ) : (
+          "You can delete your account at any time from account settings."
+        )
+      } Deleting your account removes your profile and your watch later
       list right away. It cannot be undone.
     </p>
 

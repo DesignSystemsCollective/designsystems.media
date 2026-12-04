@@ -1,4 +1,5 @@
 ---
+import AnalyticsConsent from "../components/AnalyticsConsent.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Sponsors from "../components/Sponsors.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
@@ -34,6 +35,7 @@ const { sidebar, fullWidth, metadataProps } = Astro.props;
   </head>
 
   <body>
+    <AnalyticsConsent />
     <Header title={SITE_TITLE} />
     <main class:list={{ "full-width": fullWidth }}>
       <section class:list={["site-wrapper", { "with-sidebar": sidebar }]}>
