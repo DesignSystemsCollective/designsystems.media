@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Title from "../../components/Title.astro";
+import Turnstile from "../../components/Turnstile.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
 
 export const prerender = false;
@@ -30,6 +31,8 @@ const title = "Sign in";
         autocomplete="current-password"
         required
       />
+
+      <Turnstile />
 
       <p class="account-form-error" id="sign-in-error" hidden></p>
 
@@ -118,11 +121,15 @@ const title = "Sign in";
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const password = (form.elements.namedItem("password") as HTMLInputElement)
       .value;
+    const captchaToken = (
+      form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: { captchaToken },
       });
       if (error) {
         if (errorEl) {

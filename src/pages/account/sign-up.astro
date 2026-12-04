@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Title from "../../components/Title.astro";
+import Turnstile from "../../components/Turnstile.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
 
 export const prerender = false;
@@ -29,8 +30,15 @@ const title = "Sign up";
         required
       />
 
+      <Turnstile />
+
       <p class="account-form-error" id="sign-up-error" hidden></p>
       <p class="account-form-success" id="sign-up-success" hidden></p>
+
+      <p class="account-form-legal">
+        By signing up, you agree to the <a href="/terms/">terms</a> and
+        <a href="/privacy/">privacy policy</a>.
+      </p>
 
       <button type="submit">Sign up</button>
     </form>
@@ -92,6 +100,11 @@ const title = "Sign up";
     color: var(--tx-2);
     text-align: center;
   }
+  .account-form-legal {
+    margin: var(--space-8) 0 0;
+    font-size: var(--font-size-13);
+    color: var(--tx-3);
+  }
 </style>
 
 <script>
@@ -109,9 +122,19 @@ const title = "Sign up";
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const password = (form.elements.namedItem("password") as HTMLInputElement)
       .value;
+    // Dropped into the form by the Turnstile widget once solved (see
+    // components/Turnstile.astro) - supabase/config.toml's [auth.captcha]
+    // rejects the request if this is missing or invalid.
+    const captchaToken = (
+      form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
 
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { captchaToken },
+      });
       if (error) {
         if (errorEl) {
           errorEl.textContent = error.message;

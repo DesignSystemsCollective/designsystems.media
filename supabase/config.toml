@@ -221,10 +221,14 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+# DO NOT commit a real secret here. For local development, export
+# TURNSTILE_SECRET set to Cloudflare's published always-passes test secret
+# (see .env.example). The hosted project's secret is set separately in the
+# Supabase dashboard (Authentication > Attack Protection).
+secret = "env(TURNSTILE_SECRET)"
 
 [auth.email]
 # Allow/disallow the email provider. When false, users can't sign up or sign in with email.
