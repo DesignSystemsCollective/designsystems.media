@@ -165,6 +165,7 @@ site_url = "https://designsystems.media"
 # The deploy-preview-* entry covers Netlify's per-PR preview URLs
 # (https://deploy-preview-<PR#>--designsystems-media.netlify.app).
 additional_redirect_urls = [
+  "https://designsystems.media/**",
   "http://localhost:4321/**",
   "https://deploy-preview-*--designsystems-media.netlify.app/**",
 ]
@@ -186,7 +187,7 @@ enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-minimum_password_length = 6
+minimum_password_length = 8
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
 # are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
 password_requirements = ""
@@ -259,6 +260,10 @@ sender_name = "designsystems.media"
 [auth.email.template.confirmation]
 subject = "Confirm your email address"
 content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your password"
+content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
