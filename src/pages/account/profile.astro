@@ -3,6 +3,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import AccountSidebar from "../../components/AccountSidebar.astro";
 import Title from "../../components/Title.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import {
+  BIO_MAX,
+  DISPLAY_NAME_MAX,
+  HANDLE_MAX,
+  HANDLE_MIN,
+  HANDLE_PATTERN_ATTR,
+} from "../../lib/profile";
 
 export const prerender = false;
 
@@ -19,13 +26,34 @@ const title = "Profile";
   <div class="account-form-wrapper" id="profile-wrapper" hidden>
     <form id="profile-form" class="account-form">
       <label for="handle">Handle</label>
-      <input id="handle" name="handle" type="text" pattern="[a-z0-9-]+" required />
+      <input
+        id="handle"
+        name="handle"
+        type="text"
+        pattern={HANDLE_PATTERN_ATTR}
+        minlength={HANDLE_MIN}
+        maxlength={HANDLE_MAX}
+        autocapitalize="none"
+        autocomplete="off"
+        spellcheck="false"
+        aria-describedby="handle-hint"
+        required
+      />
+      <p class="account-form-hint" id="handle-hint">
+        {HANDLE_MIN} to {HANDLE_MAX} characters: lowercase letters, numbers, and
+        hyphens.
+      </p>
 
       <label for="display_name">Display name</label>
-      <input id="display_name" name="display_name" type="text" />
+      <input
+        id="display_name"
+        name="display_name"
+        type="text"
+        maxlength={DISPLAY_NAME_MAX}
+      />
 
       <label for="bio">Bio</label>
-      <textarea id="bio" name="bio" rows="4"></textarea>
+      <textarea id="bio" name="bio" rows="4" maxlength={BIO_MAX}></textarea>
 
       <p class="account-form-error" id="profile-error" hidden></p>
       <p class="account-form-success" id="profile-success" hidden></p>
@@ -78,6 +106,11 @@ const title = "Profile";
   .account-form button:hover {
     background: var(--accent-hover);
   }
+  .account-form-hint {
+    color: var(--tx-3);
+    font-size: var(--font-size-14);
+    margin: calc(-1 * var(--space-4)) 0 var(--space-8);
+  }
   .account-form-error {
     color: #e5484d;
     font-size: var(--font-size-14);
@@ -97,6 +130,11 @@ const title = "Profile";
 
 <script>
   import { supabase } from "../../lib/supabase/client";
+  import {
+    describeProfileError,
+    normalizeHandle,
+    validateHandle,
+  } from "../../lib/profile";
 
   const wrapper = document.querySelector<HTMLElement>("#profile-wrapper");
   const form = document.querySelector<HTMLFormElement>("#profile-form");
@@ -169,13 +207,27 @@ const title = "Profile";
       if (errorEl) errorEl.hidden = true;
       if (successEl) successEl.hidden = true;
 
-      const handle = (form.elements.namedItem("handle") as HTMLInputElement)
-        .value;
-      const display_name = (
-        form.elements.namedItem("display_name") as HTMLInputElement
-      ).value;
-      const bio = (form.elements.namedItem("bio") as HTMLTextAreaElement)
-        .value;
+      const handle = normalizeHandle(
+        (form.elements.namedItem("handle") as HTMLInputElement).value
+      );
+      // An empty optional field is stored as null, not as an empty string.
+      const display_name =
+        (form.elements.namedItem("display_name") as HTMLInputElement).value.trim() ||
+        null;
+      const bio =
+        (form.elements.namedItem("bio") as HTMLTextAreaElement).value.trim() ||
+        null;
+
+      // The database enforces the same rules; this check only gives the
+      // message sooner.
+      const handleProblem = validateHandle(handle);
+      if (handleProblem) {
+        if (errorEl) {
+          errorEl.textContent = handleProblem;
+          errorEl.hidden = false;
+        }
+        return;
+      }
 
       try {
         const { error: updateError } = await supabase
@@ -185,7 +237,7 @@ const title = "Profile";
 
         if (updateError) {
           if (errorEl) {
-            errorEl.textContent = updateError.message;
+            errorEl.textContent = describeProfileError(updateError);
             errorEl.hidden = false;
           }
           return;
