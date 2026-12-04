@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import AccountSidebar from "../../components/AccountSidebar.astro";
 import Title from "../../components/Title.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import { NEW_PASSWORD_MIN } from "../../lib/accountSettings";
 
 export const prerender = false;
 
@@ -17,6 +18,78 @@ const title = "Settings";
   <Fragment slot="sidebar"><AccountSidebar active="settings" /></Fragment>
   <Title>{title}</Title>
   <div class="account-form-wrapper" id="settings-wrapper" hidden>
+    <section aria-labelledby="password-heading">
+      <h2 id="password-heading">Change password</h2>
+      <form id="password-form" class="account-form">
+        <label for="current-password-for-password">Current password</label>
+        <input
+          id="current-password-for-password"
+          name="current_password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <label for="new-password">New password</label>
+        <input
+          id="new-password"
+          name="new_password"
+          type="password"
+          autocomplete="new-password"
+          minlength={NEW_PASSWORD_MIN}
+          required
+        />
+
+        <label for="confirm-new-password">Confirm new password</label>
+        <input
+          id="confirm-new-password"
+          name="confirm_new_password"
+          type="password"
+          autocomplete="new-password"
+          minlength={NEW_PASSWORD_MIN}
+          required
+        />
+
+        <p class="account-form-error" id="password-error" role="alert" hidden></p>
+        <p class="account-form-success" id="password-success" role="status" hidden></p>
+
+        <button type="submit">Change password</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="email-heading">
+      <h2 id="email-heading">Change email</h2>
+      <p class="account-form-intro">
+        Changing your email needs confirmation from both your current
+        address and the new one. Your sign-in email stays the same until
+        you click the link in both.
+      </p>
+      <form id="email-form" class="account-form">
+        <label for="current-password-for-email">Current password</label>
+        <input
+          id="current-password-for-email"
+          name="current_password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <label for="new-email">New email</label>
+        <input
+          id="new-email"
+          name="new_email"
+          type="email"
+          autocomplete="email"
+          required
+        />
+
+        <p class="account-form-error" id="email-error" role="alert" hidden></p>
+        <p class="account-form-success" id="email-success" role="status" hidden></p>
+
+        <button type="submit">Change email</button>
+      </form>
+    </section>
+
     <section aria-labelledby="delete-heading" class="danger-zone">
       <h2 id="delete-heading">Delete account</h2>
       <p class="account-form-intro">
@@ -104,16 +177,19 @@ const title = "Settings";
     font-size: var(--font-size-14);
     margin: 0 0 var(--space-16);
   }
+  .account-form-wrapper section + section {
+    margin-top: var(--space-32);
+  }
+  .account-form-wrapper section h2 {
+    margin: 0 0 var(--space-8);
+    font-size: var(--font-size-20);
+  }
 </style>
 <style>
   .danger-zone {
     border: 1px solid #e5484d;
     border-radius: var(--radius-6);
     padding: var(--space-16);
-  }
-  .danger-zone h2 {
-    margin: 0 0 var(--space-8);
-    font-size: var(--font-size-20);
   }
   .danger-zone .account-form button {
     background: #e5484d;
@@ -129,6 +205,7 @@ const title = "Settings";
 
 <script>
   import { supabase } from "../../lib/supabase/client";
+  import { describeAccountChangeError, validateNewPassword } from "../../lib/accountSettings";
 
   const wrapper = document.querySelector<HTMLElement>("#settings-wrapper");
   const loadErrorEl = document.querySelector<HTMLElement>("#settings-error");
@@ -136,6 +213,20 @@ const title = "Settings";
   const confirmInput = document.querySelector<HTMLInputElement>("#confirm");
   const button = document.querySelector<HTMLButtonElement>("#delete-button");
   const errorEl = document.querySelector<HTMLElement>("#delete-error");
+
+  const passwordForm = document.querySelector<HTMLFormElement>("#password-form");
+  const passwordErrorEl = document.querySelector<HTMLElement>("#password-error");
+  const passwordSuccessEl = document.querySelector<HTMLElement>("#password-success");
+
+  const emailForm = document.querySelector<HTMLFormElement>("#email-form");
+  const emailErrorEl = document.querySelector<HTMLElement>("#email-error");
+  const emailSuccessEl = document.querySelector<HTMLElement>("#email-success");
+
+  // Filled in by init() once the session loads - both forms below need it
+  // to check the current password with signInWithPassword, the only call
+  // that actually verifies it (there is no separate "check my password"
+  // endpoint).
+  let currentEmail: string | null = null;
 
   async function init() {
     try {
@@ -146,6 +237,7 @@ const title = "Settings";
         )}`;
         return;
       }
+      currentEmail = data.session.user.email ?? null;
       if (wrapper) wrapper.hidden = false;
     } catch (err) {
       console.error("Failed to check session", err);
@@ -155,6 +247,118 @@ const title = "Settings";
       }
     }
   }
+
+  async function verifyCurrentPassword(password: string): Promise<boolean> {
+    if (!currentEmail) return false;
+    const { error } = await supabase.auth.signInWithPassword({
+      email: currentEmail,
+      password,
+    });
+    return !error;
+  }
+
+  passwordForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (passwordErrorEl) passwordErrorEl.hidden = true;
+    if (passwordSuccessEl) passwordSuccessEl.hidden = true;
+
+    const currentPassword = (
+      passwordForm.elements.namedItem("current_password") as HTMLInputElement
+    ).value;
+    const newPassword = (
+      passwordForm.elements.namedItem("new_password") as HTMLInputElement
+    ).value;
+    const confirmNewPassword = (
+      passwordForm.elements.namedItem("confirm_new_password") as HTMLInputElement
+    ).value;
+
+    const problem = validateNewPassword(newPassword, confirmNewPassword);
+    if (problem) {
+      if (passwordErrorEl) {
+        passwordErrorEl.textContent = problem;
+        passwordErrorEl.hidden = false;
+      }
+      return;
+    }
+
+    try {
+      if (!(await verifyCurrentPassword(currentPassword))) {
+        if (passwordErrorEl) {
+          passwordErrorEl.textContent = "That password is incorrect.";
+          passwordErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        if (passwordErrorEl) {
+          passwordErrorEl.textContent = describeAccountChangeError(error);
+          passwordErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      if (passwordSuccessEl) {
+        passwordSuccessEl.textContent = "Your password has been changed.";
+        passwordSuccessEl.hidden = false;
+      }
+      passwordForm.reset();
+    } catch (err) {
+      console.error("Password change failed", err);
+      if (passwordErrorEl) {
+        passwordErrorEl.textContent =
+          "Couldn't reach the account service. Nothing was changed.";
+        passwordErrorEl.hidden = false;
+      }
+    }
+  });
+
+  emailForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (emailErrorEl) emailErrorEl.hidden = true;
+    if (emailSuccessEl) emailSuccessEl.hidden = true;
+
+    const currentPassword = (
+      emailForm.elements.namedItem("current_password") as HTMLInputElement
+    ).value;
+    const newEmail = (
+      emailForm.elements.namedItem("new_email") as HTMLInputElement
+    ).value.trim();
+
+    try {
+      if (!(await verifyCurrentPassword(currentPassword))) {
+        if (emailErrorEl) {
+          emailErrorEl.textContent = "That password is incorrect.";
+          emailErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({ email: newEmail });
+      if (error) {
+        if (emailErrorEl) {
+          emailErrorEl.textContent = describeAccountChangeError(error);
+          emailErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      if (emailSuccessEl) {
+        emailSuccessEl.textContent =
+          "Check both your current and new email for a confirmation link. Your sign-in email won't change until you click both.";
+        emailSuccessEl.hidden = false;
+      }
+      emailForm.reset();
+    } catch (err) {
+      console.error("Email change failed", err);
+      if (emailErrorEl) {
+        emailErrorEl.textContent =
+          "Couldn't reach the account service. Nothing was changed.";
+        emailErrorEl.hidden = false;
+      }
+    }
+  });
 
   // The button stays disabled until the confirmation word is typed, so a
   // stray click cannot delete an account.
