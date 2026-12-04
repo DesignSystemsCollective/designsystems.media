@@ -1,5 +1,33 @@
 [
   {
+    "title": "Recording the why behind design decisions, with Pegah Ahmadi",
+    "description": "<p><a target=\"_blank\" href=\"https://www.buzzsprout.com/887923/fan_mail/new\">Send us feedback or episode suggestions.</a></p><p>Design systems are good at capturing artifacts like tokens, components, and docs, and much less good at capturing the decisions behind them. In this episode of Patterns, Chris Strahl talks with Pegah Ahmadi, a design system architect who writes under the name UX Essentialism, about how design decisions live, change, and get lost, and why that matters more now that agents build alongside us.<br/><br/>Pegah traces a three-year question about human authority from a rewatch of Terminator 2 to Magnolia, a decision record layer for design systems. The conversation covers why architecture decision records treat decisions as facts, why a design system is like a city that agents have just moved into, what happens to a designer's departure from the system, and why guardrails matter when it is tempting to approve everything.<br/><br/>We'll explore:</p><ul><li>Why design systems capture artifacts well but struggle to capture the decisions and reasoning behind them</li><li>How a design decision moves through a life cycle, from an idea in one product to an approved part of the design system</li><li>Why recording the why, the scope, and the anti-patterns helps both humans and agents know where a decision stops being valid</li><li>What a designer's departure from the system can teach, whether the designer or the system needs to learn</li><li>Why a system can be highly autonomous and still tightly constrained, and what that means for setting guardrails</li></ul>",
+    "podcastTitle": "Patterns Podcast",
+    "episodeUrl": "https://www.buzzsprout.com/887923/episodes/20002035-recording-the-why-behind-design-decisions-with-pegah-ahmadi.mp3",
+    "audioUrl": "https://www.buzzsprout.com/887923/episodes/20002035-recording-the-why-behind-design-decisions-with-pegah-ahmadi.mp3",
+    "publishedAt": "2026-12-03T23:00:00.000Z",
+    "duration": "0:40:27",
+    "durationSeconds": 2427,
+    "episodeImageUrl": "https://storage.buzzsprout.com/hhwch2djmnelo5r27inmo2xolhpv?.jpg",
+    "podcastImageUrl": "https://storage.buzzsprout.com/ry84v4f5cubh6l9hapbx152np1l0?.jpg",
+    "thumbnails": {
+      "high": {
+        "url": "https://storage.buzzsprout.com/hhwch2djmnelo5r27inmo2xolhpv?.jpg"
+      },
+      "maxres": {
+        "url": "https://storage.buzzsprout.com/ry84v4f5cubh6l9hapbx152np1l0?.jpg"
+      }
+    },
+    "feedUrl": "https://rss.buzzsprout.com/887923.rss",
+    "feedId": 650204,
+    "episodeId": 64126098814,
+    "guid": "Buzzsprout-20002035",
+    "season": 2,
+    "episode": 8,
+    "explicit": false,
+    "type": "full"
+  },
+  {
     "title": "We’re Not Finished w/ Steven Wakabayashi | Wireframe Live",
     "description": "<p><a href='https://youtube.com/@designsyshouse'>https://youtube.com/@designsyshouse</a></p>\n",
     "podcastTitle": "Wireframe by Design Systems House",
