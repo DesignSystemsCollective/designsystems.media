@@ -1,0 +1,57 @@
+/* Shared layout for every account-facing form: sign-in, sign-up,
+   forgot-password, reset-password, settings, and profile. Each page's own
+   <style> block keeps only what's genuinely its own - a page-specific
+   override (e.g. profile.astro's wider wrapper) or addition (e.g.
+   sign-up.astro's .account-form-legal) - so a layout tweak here only has
+   to be made once. */
+
+.account-form-wrapper {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: var(--space-32) var(--space-16);
+}
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.account-form label {
+  font-size: var(--font-size-14);
+  color: var(--tx-2);
+}
+.account-form input {
+  padding: var(--space-8);
+  border: 1px solid var(--layout-border);
+  border-radius: var(--radius-6);
+  background: var(--bg);
+  color: var(--body-text);
+  font-size: var(--font-size-16);
+}
+.account-form button {
+  margin-top: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-radius: var(--radius-6);
+  background: rgb(var(--accent));
+  color: var(--pure-white);
+  font-size: var(--font-size-16);
+  cursor: pointer;
+}
+.account-form button:hover {
+  background: var(--accent-hover);
+}
+.account-form-error {
+  color: #e5484d;
+  font-size: var(--font-size-14);
+  margin: 0;
+}
+.account-form-success {
+  color: var(--tx-2);
+  font-size: var(--font-size-14);
+  margin: 0;
+}
+.account-form-intro {
+  color: var(--tx-2);
+  font-size: var(--font-size-14);
+  margin: 0 0 var(--space-16);
+}

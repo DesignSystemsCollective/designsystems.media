@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Title from "../../components/Title.astro";
 import Turnstile from "../../components/Turnstile.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import "../../styles/account-form.css";
 
 export const prerender = false;
 
@@ -48,49 +49,9 @@ const title = "Sign in";
 </BaseLayout>
 
 <style>
-  .account-form-wrapper {
-    max-width: 360px;
-    margin: 0 auto;
-    padding: var(--space-32) var(--space-16);
-  }
-  .account-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-  .account-form label {
-    font-size: var(--font-size-14);
-    color: var(--tx-2);
-  }
-  .account-form input {
-    padding: var(--space-8);
-    border: 1px solid var(--layout-border);
-    border-radius: var(--radius-6);
-    background: var(--bg);
-    color: var(--body-text);
-    font-size: var(--font-size-16);
-  }
-  .account-form button {
-    margin-top: var(--space-8);
-    padding: var(--space-8) var(--space-16);
-    border: none;
-    border-radius: var(--radius-6);
-    background: rgb(var(--accent));
-    color: var(--pure-white);
-    font-size: var(--font-size-16);
-    cursor: pointer;
-  }
-  .account-form button:hover {
-    background: var(--accent-hover);
-  }
-  .account-form-error {
-    color: #e5484d;
-    font-size: var(--font-size-14);
-    margin: 0;
-  }
+  /* This page's success message is followed by nothing else, so it keeps
+     its own bottom margin instead of the shared rule's margin: 0. */
   .account-form-success {
-    color: var(--tx-2);
-    font-size: var(--font-size-14);
     margin: 0 0 var(--space-16);
   }
   .account-form-switch {

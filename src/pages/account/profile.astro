@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import AccountSidebar from "../../components/AccountSidebar.astro";
 import Title from "../../components/Title.astro";
 import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import "../../styles/account-form.css";
 import {
   BIO_MAX,
   DISPLAY_NAME_MAX,
@@ -82,20 +83,12 @@ const title = "Profile";
 </BaseLayout>
 
 <style>
+  /* Wider than the shared 360px: this form has a bio textarea. */
   .account-form-wrapper {
     max-width: 480px;
-    margin: 0 auto;
-    padding: var(--space-32) var(--space-16);
   }
-  .account-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-  .account-form label {
-    font-size: var(--font-size-14);
-    color: var(--tx-2);
-  }
+  /* Textarea isn't part of the shared input styling, and this page is the
+     only one with one. */
   .account-form input,
   .account-form textarea {
     padding: var(--space-8);
@@ -108,34 +101,15 @@ const title = "Profile";
     resize: vertical;
   }
   .account-form button {
-    margin-top: var(--space-8);
-    padding: var(--space-8) var(--space-16);
-    border: none;
-    border-radius: var(--radius-6);
-    background: rgb(var(--accent));
-    color: var(--pure-white);
-    font-size: var(--font-size-16);
-    cursor: pointer;
     align-self: flex-start;
-  }
-  .account-form button:hover {
-    background: var(--accent-hover);
   }
   .account-form-hint {
     color: var(--tx-3);
     font-size: var(--font-size-14);
     margin: calc(-1 * var(--space-4)) 0 var(--space-8);
   }
-  .account-form-error {
-    color: #e5484d;
-    font-size: var(--font-size-14);
-    margin: 0;
-  }
-  .account-form-success {
-    color: var(--tx-2);
-    font-size: var(--font-size-14);
-    margin: 0;
-  }
+  /* Unlike the shared .account-form-switch, this one isn't centered - it
+     sits next to the public-profile checkbox, not alone at the bottom. */
   .account-form-switch {
     margin-top: var(--space-16);
     font-size: var(--font-size-14);
