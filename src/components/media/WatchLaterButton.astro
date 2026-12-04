@@ -63,6 +63,11 @@ const { contentType, slug } = Astro.props;
     opacity: 0.6;
     cursor: default;
   }
+  /* Brief flash when an insert/delete fails, so a failure isn't silent -
+     the button's saved/unsaved state is left as it was before the click. */
+  .watch-later-btn.has-error {
+    background: #e5484d;
+  }
 
   @media screen and (max-width: 768px) {
     .watch-later-btn {
@@ -119,6 +124,11 @@ const { contentType, slug } = Astro.props;
     }
   }
 
+  function flashError(btn: HTMLButtonElement) {
+    btn.classList.add("has-error");
+    window.setTimeout(() => btn.classList.remove("has-error"), 1500);
+  }
+
   document.addEventListener("click", async (event) => {
     const btn = (event.target as HTMLElement)?.closest<HTMLButtonElement>(
       BTN_SELECTOR
@@ -147,14 +157,24 @@ const { contentType, slug } = Astro.props;
           .eq("user_id", session.user.id)
           .eq("content_type", contentType)
           .eq("content_slug", contentSlug);
-        if (!error) btn.classList.remove("is-saved");
+        if (error) {
+          console.error("Failed to remove watch later item", error);
+          flashError(btn);
+        } else {
+          btn.classList.remove("is-saved");
+        }
       } else {
         const { error } = await supabase.from("watch_later").insert({
           user_id: session.user.id,
           content_type: contentType,
           content_slug: contentSlug,
         });
-        if (!error) btn.classList.add("is-saved");
+        if (error) {
+          console.error("Failed to add watch later item", error);
+          flashError(btn);
+        } else {
+          btn.classList.add("is-saved");
+        }
       }
       btn.disabled = false;
     } catch (err) {
