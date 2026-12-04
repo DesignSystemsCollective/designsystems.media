@@ -1,0 +1,208 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AccountSidebar from "../../components/AccountSidebar.astro";
+import Title from "../../components/Title.astro";
+import { ACCOUNTS_ENABLED } from "../../lib/flags";
+
+export const prerender = false;
+
+if (!ACCOUNTS_ENABLED) {
+  return new Response(null, { status: 404 });
+}
+
+const title = "Settings";
+---
+
+<BaseLayout sidebar={true} metadataProps={{ title, noindex: true }}>
+  <Fragment slot="sidebar"><AccountSidebar active="settings" /></Fragment>
+  <Title>{title}</Title>
+  <div class="account-form-wrapper" id="settings-wrapper" hidden>
+    <section aria-labelledby="delete-heading" class="danger-zone">
+      <h2 id="delete-heading">Delete account</h2>
+      <p class="account-form-intro">
+        This permanently deletes your account, your public profile, and your
+        watch later list. It cannot be undone.
+      </p>
+      <form id="delete-form" class="account-form">
+        <label for="confirm">Type <strong>delete</strong> to confirm</label>
+        <input
+          id="confirm"
+          name="confirm"
+          type="text"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+
+        <p class="account-form-error" id="delete-error" role="alert" hidden></p>
+
+        <button type="submit" id="delete-button" disabled>Delete my account</button>
+      </form>
+    </section>
+  </div>
+  <p class="account-form-error settings-load-error" id="settings-error" role="alert" hidden></p>
+</BaseLayout>
+
+<style>
+  .account-form-wrapper {
+    max-width: 360px;
+    margin: 0 auto;
+    padding: var(--space-32) var(--space-16);
+  }
+  .account-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .account-form label {
+    font-size: var(--font-size-14);
+    color: var(--tx-2);
+  }
+  .account-form input {
+    padding: var(--space-8);
+    border: 1px solid var(--layout-border);
+    border-radius: var(--radius-6);
+    background: var(--bg);
+    color: var(--body-text);
+    font-size: var(--font-size-16);
+  }
+  .account-form button {
+    margin-top: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    border: none;
+    border-radius: var(--radius-6);
+    background: rgb(var(--accent));
+    color: var(--pure-white);
+    font-size: var(--font-size-16);
+    cursor: pointer;
+  }
+  .account-form button:hover {
+    background: var(--accent-hover);
+  }
+  .account-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .account-form-error {
+    color: #e5484d;
+    font-size: var(--font-size-14);
+    margin: 0;
+  }
+  .account-form-success {
+    color: var(--tx-2);
+    font-size: var(--font-size-14);
+    margin: 0;
+  }
+  .account-form-switch {
+    margin-top: var(--space-16);
+    font-size: var(--font-size-14);
+    color: var(--tx-2);
+    text-align: center;
+  }
+  .account-form-intro {
+    color: var(--tx-2);
+    font-size: var(--font-size-14);
+    margin: 0 0 var(--space-16);
+  }
+</style>
+<style>
+  .danger-zone {
+    border: 1px solid #e5484d;
+    border-radius: var(--radius-6);
+    padding: var(--space-16);
+  }
+  .danger-zone h2 {
+    margin: 0 0 var(--space-8);
+    font-size: var(--font-size-20);
+  }
+  .danger-zone .account-form button {
+    background: #e5484d;
+  }
+  .danger-zone .account-form button:hover:not(:disabled) {
+    background: #cd2b31;
+  }
+  .settings-load-error {
+    text-align: center;
+    padding: var(--space-32) var(--space-16);
+  }
+</style>
+
+<script>
+  import { supabase } from "../../lib/supabase/client";
+
+  const wrapper = document.querySelector<HTMLElement>("#settings-wrapper");
+  const loadErrorEl = document.querySelector<HTMLElement>("#settings-error");
+  const form = document.querySelector<HTMLFormElement>("#delete-form");
+  const confirmInput = document.querySelector<HTMLInputElement>("#confirm");
+  const button = document.querySelector<HTMLButtonElement>("#delete-button");
+  const errorEl = document.querySelector<HTMLElement>("#delete-error");
+
+  async function init() {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        window.location.href = `/account/sign-in/?redirect=${encodeURIComponent(
+          window.location.pathname
+        )}`;
+        return;
+      }
+      if (wrapper) wrapper.hidden = false;
+    } catch (err) {
+      console.error("Failed to check session", err);
+      if (loadErrorEl) {
+        loadErrorEl.textContent = "Couldn't reach the account service.";
+        loadErrorEl.hidden = false;
+      }
+    }
+  }
+
+  // The button stays disabled until the confirmation word is typed, so a
+  // stray click cannot delete an account.
+  confirmInput?.addEventListener("input", () => {
+    if (button) {
+      button.disabled = confirmInput.value.trim().toLowerCase() !== "delete";
+    }
+  });
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (errorEl) errorEl.hidden = true;
+    if (confirmInput?.value.trim().toLowerCase() !== "delete") return;
+
+    if (button) button.disabled = true;
+    try {
+      // delete_my_account() is a database function (see
+      // supabase/migrations/20261204011600_delete_my_account.sql). It only
+      // ever deletes the caller's own account.
+      const { error } = await supabase.rpc("delete_my_account");
+      if (error) {
+        console.error("Account deletion failed", error);
+        if (errorEl) {
+          errorEl.textContent =
+            "Couldn't delete your account. Nothing was changed. Try again in a moment.";
+          errorEl.hidden = false;
+        }
+        if (button) button.disabled = false;
+        return;
+      }
+
+      // The account is gone on the server, so a normal sign-out request
+      // would fail. "local" only clears this browser's stored session.
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch (err) {
+        console.error("Failed to clear the local session", err);
+      }
+      window.location.href = "/account/sign-in/?notice=deleted";
+    } catch (err) {
+      console.error("Account deletion failed", err);
+      if (errorEl) {
+        errorEl.textContent = "Couldn't reach the account service. Nothing was changed.";
+        errorEl.hidden = false;
+      }
+      if (button) button.disabled = false;
+    }
+  });
+
+  init();
+</script>

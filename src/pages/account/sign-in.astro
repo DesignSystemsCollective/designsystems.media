@@ -15,6 +15,9 @@ const title = "Sign in";
 <BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
   <Title>{title}</Title>
   <div class="account-form-wrapper">
+    <p class="account-form-success" id="sign-in-notice" role="status" hidden>
+      Your account has been deleted.
+    </p>
     <form id="sign-in-form" class="account-form">
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" required />
@@ -82,6 +85,11 @@ const title = "Sign in";
     font-size: var(--font-size-14);
     margin: 0;
   }
+  .account-form-success {
+    color: var(--tx-2);
+    font-size: var(--font-size-14);
+    margin: 0 0 var(--space-16);
+  }
   .account-form-switch {
     margin-top: var(--space-16);
     font-size: var(--font-size-14);
@@ -96,6 +104,12 @@ const title = "Sign in";
 
   const form = document.querySelector<HTMLFormElement>("#sign-in-form");
   const errorEl = document.querySelector<HTMLElement>("#sign-in-error");
+  const noticeEl = document.querySelector<HTMLElement>("#sign-in-notice");
+
+  // The settings page sends people here after they delete their account.
+  if (new URLSearchParams(window.location.search).get("notice") === "deleted") {
+    if (noticeEl) noticeEl.hidden = false;
+  }
 
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();

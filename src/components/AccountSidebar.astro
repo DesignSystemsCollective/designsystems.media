@@ -1,14 +1,15 @@
 ---
 // Account section nav - passed into BaseLayout's "sidebar" slot on
-// account/profile.astro and account/watch-later.astro (sign-in/sign-up
-// stay sidebar-less: there's no account context before auth). Owns its
+// account/profile.astro, account/watch-later.astro and account/settings.astro
+// (sign-in/sign-up/forgot-password/reset-password stay sidebar-less: there's
+// no account context before auth). Owns its
 // own session/profile fetch rather than reading it from the page, same
 // pattern as AccountWidget.astro and WatchLaterButton.astro - each
 // account-aware component hydrates independently.
 import { Icon } from "astro-icon/components";
 
 export interface Props {
-  active: "profile" | "watch-later";
+  active: "profile" | "watch-later" | "settings";
 }
 
 const { active } = Astro.props;
@@ -37,6 +38,15 @@ const { active } = Astro.props;
       >
         <Icon name="fluent:bookmark-20-regular" size={18} />
         Watch Later
+      </a>
+    </li>
+    <li>
+      <a
+        href="/account/settings/"
+        aria-current={active === "settings" ? "page" : undefined}
+      >
+        <Icon name="fluent:settings-20-regular" size={18} />
+        Settings
       </a>
     </li>
   </ul>
