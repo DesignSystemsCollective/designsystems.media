@@ -1,0 +1,141 @@
+---
+// Public profile page. The site is otherwise fully static (output:
+// "static"), but new handles can't be enumerated at build time via
+// getStaticPaths - new signups happen after the build. Opting this one
+// route out of prerendering (supported because an adapter is configured)
+// makes it a real Netlify Function instead, resolved per-request against
+// Supabase - unlike a client-only shell, this also works in `astro dev`
+// and `astro preview` without depending on Netlify's own `_redirects`
+// rewrite layer, which only exists once deployed.
+export const prerender = false;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { supabase } from "../lib/supabase/client";
+import { ACCOUNTS_ENABLED } from "../lib/flags";
+import { HANDLE_PATTERN } from "../lib/profile";
+
+if (!ACCOUNTS_ENABLED) {
+  return new Response(null, { status: 404 });
+}
+
+const { handle } = Astro.params;
+
+// A handle that cannot exist (wrong characters or length) is a 404 without
+// asking the database.
+const isPossibleHandle = !!handle && HANDLE_PATTERN.test(handle);
+
+let profile: { handle: string; display_name: string | null; bio: string | null } | null =
+  null;
+let unavailable = false;
+
+if (isPossibleHandle) {
+  // This route always queries with the anon key, so row-level security
+  // (see supabase/migrations/20261204020000_profile_is_public.sql) already
+  // keeps a private profile out of the result - there is no is_public
+  // filter to add here. A private handle therefore comes back exactly like
+  // a handle nobody has taken: { data: null, error: null }, and falls into
+  // the 404 branch below.
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("handle, display_name, bio")
+    .eq("handle", handle)
+    .maybeSingle();
+
+  // maybeSingle() returns { data: null, error: null } for "no such handle"
+  // (or a handle that exists but isn't public), so a non-null error means
+  // the lookup itself failed (Supabase down, timeout, rate limit). That is
+  // a 503, not a 404 - otherwise real profiles would answer "not found"
+  // during an outage and search engines or link checkers could treat them
+  // as gone.
+  if (error) {
+    unavailable = true;
+  } else {
+    profile = data;
+  }
+}
+
+if (unavailable) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "30");
+} else if (!profile) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else {
+  // This route runs as a Netlify Function on every request. Let the CDN
+  // keep a profile for a minute (plus a minute of stale-while-revalidate)
+  // so a burst of visits does not become a burst of function runs and
+  // Supabase queries. Browsers always revalidate. Kept short so an edited
+  // or deleted profile disappears quickly.
+  Astro.response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  Astro.response.headers.set(
+    "Netlify-CDN-Cache-Control",
+    "public, s-maxage=60, stale-while-revalidate=60"
+  );
+}
+
+const title = unavailable
+  ? "Profile unavailable"
+  : profile
+    ? profile.display_name || profile.handle
+    : "Profile not found";
+---
+
+<BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
+  {
+    unavailable ? (
+      <p class="public-profile-not-found" role="status">
+        We couldn't load this profile right now. Try again in a moment.
+      </p>
+    ) : profile ? (
+      <div class="public-profile">
+        <div class="public-profile-avatar">
+          {(profile.display_name || profile.handle).charAt(0).toUpperCase()}
+        </div>
+        <h1 class="public-profile-name">{profile.display_name || profile.handle}</h1>
+        <p class="public-profile-handle">@{profile.handle}</p>
+        {profile.bio && <p class="public-profile-bio">{profile.bio}</p>}
+      </div>
+    ) : (
+      <p class="public-profile-not-found">No profile found for this handle.</p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .public-profile {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-32) var(--space-16);
+    text-align: center;
+  }
+  .public-profile-avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto var(--space-16);
+    border-radius: var(--radius-full);
+    background: rgb(var(--accent));
+    color: var(--pure-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+  }
+  .public-profile-name {
+    margin: 0;
+  }
+  .public-profile-handle {
+    color: var(--tx-3);
+    margin: 0 0 var(--space-16);
+  }
+  .public-profile-bio {
+    color: var(--tx-2);
+  }
+  .public-profile-not-found {
+    text-align: center;
+    color: var(--tx-2);
+    padding: var(--space-32) var(--space-16);
+  }
+</style>

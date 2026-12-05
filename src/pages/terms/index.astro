@@ -1,0 +1,80 @@
+---
+import Title from "../../components/Title.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "Terms";
+---
+
+<BaseLayout sidebar={false} metadataProps={{ title }}>
+  <Title>{title}</Title>
+  <div class="legal-content">
+    <p class="legal-draft-notice" role="note">
+      This is a draft. It has not had a legal review, and it is not a
+      statement that this site complies with any law. Do not treat it as
+      final until that review happens.
+    </p>
+
+    <p>
+      These terms cover the account features on DesignSystems.media: signing
+      up, setting a profile, and keeping a watch later list.
+    </p>
+
+    <h2>Your account</h2>
+    <p>
+      You need a working email address to create an account. You are
+      responsible for the handle, display name, and bio you set, and for
+      keeping your password to yourself.
+    </p>
+    <p>
+      Choose a handle that is not someone else's name or trademark, and do
+      not use your profile to impersonate another person or organization.
+    </p>
+
+    <h2>Public profiles</h2>
+    <p>
+      If you choose to make your profile public, anyone with the link can
+      see your handle, display name, and bio. You can turn this off again at
+      any time in your account settings.
+    </p>
+
+    <h2>Deleting your account</h2>
+    <p>
+      You can delete your account at any time. Deleting your account removes
+      your profile and your watch later list, and cannot be undone. See the
+      <a href="/privacy/">privacy policy</a> for what we store and how to
+      remove it.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      We may update these terms as account features change. We will update
+      this page when that happens.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      If you have a question about any of this, contact us through the links
+      in the footer of this site.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--space-32) var(--space-16);
+    color: var(--body-text);
+  }
+  .legal-content h2 {
+    margin-top: var(--space-32);
+  }
+  .legal-draft-notice {
+    background: var(--ui-2);
+    border: 1px solid var(--layout-border);
+    border-radius: var(--radius-6);
+    padding: var(--space-16);
+    color: var(--tx-2);
+    font-size: var(--font-size-14);
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+// Cloudflare Turnstile widget (bot protection on sign-up, forgot-password,
+// sign-in, and the settings page's change-password/change-email forms).
+// Rendered implicitly: the data-sitekey div is enough: once solved,
+// Cloudflare's script drops a "cf-turnstile-response" hidden input into
+// it. Each form's own script reads that input and passes its value as
+// options.captchaToken to the matching supabase.auth call - see
+// supabase/config.toml's [auth.captcha], which is what actually checks it.
+//
+// withScript skips the <script> tag for a second (or later) widget on the
+// same page - Cloudflare's own script auto-renders every .cf-turnstile div
+// it finds, so only one copy of it needs to load per page.
+interface Props {
+  withScript?: boolean;
+}
+const { withScript = true } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+if (!siteKey) {
+  console.warn(
+    "PUBLIC_TURNSTILE_SITE_KEY is missing - the Turnstile widget will not " +
+      "render, and this form will fail its captcha check."
+  );
+}
+---
+
+<div
+  class="cf-turnstile"
+  data-sitekey={siteKey ?? ""}
+  data-size="flexible"
+></div>
+<script is:inline>
+  (function () {
+    // Cloudflare's own script defaults data-theme to "auto", which follows
+    // the browser's prefers-color-scheme media query - not this site's own
+    // dark-mode toggle (ThemeToggle.astro), which sets data-theme on
+    // <html> independent of OS preference and can disagree with it. Set it
+    // explicitly from the site's current theme before that script (loaded
+    // async, so it reliably runs after this inline one) scans the page and
+    // renders the widget.
+    var el = document.currentScript.previousElementSibling;
+    var theme = document.documentElement.getAttribute("data-theme");
+    el.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+  })();
+</script>
+{
+  withScript && (
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+  )
+}

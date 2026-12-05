@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; padding: 0; background: #f6f8fa; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrapper { width: 100%; padding: 40px 16px; }
+  .card { max-width: 480px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; }
+  .inner { padding: 40px; }
+  .logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+  .wordmark { font-size: 16px; font-weight: 700; color: #101214; letter-spacing: -0.01em; }
+  h1 { font-size: 20px; font-weight: 700; color: #101214; margin: 0 0 16px; }
+  p { font-size: 15px; line-height: 1.6; color: #333538; margin: 0 0 24px; }
+  .btn-row { margin: 0 0 28px; }
+  .btn {
+    display: inline-block;
+    background-color: #5e43f3;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 8px;
+  }
+  .fallback { font-size: 13px; color: #666a70; word-break: break-all; margin: 0 0 32px; }
+  .fallback a { color: #5e43f3; }
+  .divider { border: none; border-top: 1px solid #e1e4e8; margin: 0 0 20px; }
+  .footer { font-size: 12px; color: #818183; line-height: 1.6; }
+  .footer a { color: #818183; }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card">
+      <tr><td class="inner">
+        <div class="logo-row">
+          <img src="https://designsystems.media/email/logo.png" width="24" height="24" alt="" style="display:block;border:0;">
+          <span class="wordmark">designsystems.media</span>
+        </div>
+
+        <h1>Welcome! Let's confirm it's you</h1>
+        <p>Thanks for signing up for designsystems.media. Click below to confirm your email and get into your account — watch later lists and all.</p>
+
+        <table role="presentation" cellpadding="0" cellspacing="0" class="btn-row">
+          <tr><td>
+            <a href="{{ .ConfirmationURL }}" class="btn">Confirm my email</a>
+          </td></tr>
+        </table>
+
+        <p class="fallback">Or paste this link into your browser:<br><a href="{{ .ConfirmationURL }}">{{ .ConfirmationURL }}</a></p>
+
+        <hr class="divider">
+        <p class="footer">Didn't sign up for this? No worries, just ignore this email.<br>designsystems.media</p>
+      </td></tr>
+    </table>
+  </div>
+</body>
+</html>

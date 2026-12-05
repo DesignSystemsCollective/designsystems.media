@@ -1,0 +1,112 @@
+---
+import Title from "../../components/Title.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ACCOUNTS_ENABLED } from "../../lib/flags";
+
+const title = "Privacy policy";
+---
+
+<BaseLayout sidebar={false} metadataProps={{ title }}>
+  <Title>{title}</Title>
+  <div class="legal-content">
+    <p class="legal-draft-notice" role="note">
+      This is a draft. It has not had a legal review, and it is not a
+      statement that this site complies with any law. Do not treat it as
+      final until that review happens.
+    </p>
+
+    <p>
+      This page explains what DesignSystems.media stores about you, and how
+      to remove it.
+    </p>
+
+    <h2>What we store when you create an account</h2>
+    <p>If you create an account, we store:</p>
+    <ul>
+      <li>Your email address, which you give us when you sign up.</li>
+      <li>
+        A handle, a display name, and a bio, if you choose to set them. By
+        default, these are not shown to anyone else.
+      </li>
+      <li>
+        Your watch later list: the videos and podcast episodes you save.
+      </li>
+    </ul>
+    <p>
+      We do not ask for your real name, your location, or any payment
+      information, and we do not store your password in a form anyone at
+      DesignSystems.media can read.
+    </p>
+
+    <h2>Who else can see this</h2>
+    <p>
+      Your email address, your watch later list, and your bio are private by
+      default. No one else can see them.
+    </p>
+    <p>
+      Your profile page (handle, display name, and bio) is private by
+      default, too. You can choose to make it public in your account
+      settings, and you can turn that off again at any time. While a profile
+      is public, anyone with the link can see it.
+    </p>
+
+    <h2>Who processes this data for us</h2>
+    <p>We use two outside companies to run this site's accounts:</p>
+    <ul>
+      <li>
+        <strong>Supabase</strong> stores your account, profile, and watch
+        later data, and handles sign-in.
+      </li>
+      <li>
+        <strong>Resend</strong> sends the emails your account needs, such as
+        confirming your address or resetting your password.
+      </li>
+    </ul>
+    <p>
+      We also use <strong>Google Analytics</strong> on every page of this
+      site, including pages you can read without an account, to understand
+      how the site is used.
+    </p>
+
+    <h2>Deleting your account</h2>
+    <p>
+      {
+        ACCOUNTS_ENABLED ? (
+          <>
+            You can delete your account at any time from{" "}
+            <a href="/account/settings/">account settings</a>.
+          </>
+        ) : (
+          "You can delete your account at any time from account settings."
+        )
+      } Deleting your account removes your profile and your watch later
+      list right away. It cannot be undone.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      If you have a question about any of this, contact us through the links
+      in the footer of this site.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--space-32) var(--space-16);
+    color: var(--body-text);
+  }
+  .legal-content h2 {
+    margin-top: var(--space-32);
+  }
+  .legal-draft-notice {
+    background: var(--ui-2);
+    border: 1px solid var(--layout-border);
+    border-radius: var(--radius-6);
+    padding: var(--space-16);
+    color: var(--tx-2);
+    font-size: var(--font-size-14);
+  }
+</style>
