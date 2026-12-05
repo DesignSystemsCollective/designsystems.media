@@ -63,7 +63,11 @@ const lookup = [
   />
 </BaseLayout>
 
-<style>
+<style is:global>
+  /* Global, not scoped: every .watch-later-item is built by the script
+     below via document.createElement, so it never carries the
+     data-astro-cid-* attribute Astro's scoped styles rely on to match -
+     a scoped version of this block would simply never apply to them. */
   .watch-later-empty {
     color: var(--tx-2);
     padding: var(--space-32) var(--space-16);
