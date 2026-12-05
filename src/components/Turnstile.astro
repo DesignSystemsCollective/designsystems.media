@@ -24,7 +24,25 @@ if (!siteKey) {
 }
 ---
 
-<div class="cf-turnstile" data-sitekey={siteKey ?? ""}></div>
+<div
+  class="cf-turnstile"
+  data-sitekey={siteKey ?? ""}
+  data-size="flexible"
+></div>
+<script is:inline>
+  (function () {
+    // Cloudflare's own script defaults data-theme to "auto", which follows
+    // the browser's prefers-color-scheme media query - not this site's own
+    // dark-mode toggle (ThemeToggle.astro), which sets data-theme on
+    // <html> independent of OS preference and can disagree with it. Set it
+    // explicitly from the site's current theme before that script (loaded
+    // async, so it reliably runs after this inline one) scans the page and
+    // renders the widget.
+    var el = document.currentScript.previousElementSibling;
+    var theme = document.documentElement.getAttribute("data-theme");
+    el.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+  })();
+</script>
 {
   withScript && (
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
