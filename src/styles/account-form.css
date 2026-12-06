@@ -21,7 +21,12 @@
 }
 .account-form input {
   padding: var(--space-8);
-  border: 1px solid var(--layout-border);
+  /* --layout-border is nearly indistinguishable from --bg in both themes
+     (under 1.5:1) - these sit right next to each other, so the boundary
+     itself needs to clear WCAG 1.4.11's 3:1 non-text contrast minimum.
+     --tx-3 resolves to the same raw neutral-500 value in both themes and
+     measures ~3.7-4.9:1 against --bg and the page background in each. */
+  border: 1px solid var(--tx-3);
   border-radius: var(--radius-6);
   background: var(--bg);
   color: var(--body-text);

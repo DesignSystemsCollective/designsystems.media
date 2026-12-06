@@ -92,7 +92,10 @@ const title = "Profile";
   .account-form input,
   .account-form textarea {
     padding: var(--space-8);
-    border: 1px solid var(--layout-border);
+    /* See src/styles/account-form.css: --layout-border reads as nearly
+       the same color as --bg in both themes, which fails WCAG 1.4.11 for
+       an input boundary - --tx-3 is the shared fix. */
+    border: 1px solid var(--tx-3);
     border-radius: var(--radius-6);
     background: var(--bg);
     color: var(--body-text);
