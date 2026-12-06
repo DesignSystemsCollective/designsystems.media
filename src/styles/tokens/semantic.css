@@ -30,7 +30,11 @@
   --pf-text-secondary: var(--tx-2);
   --pf-text-muted: var(--tx-3);
   --pf-background: var(--bg);
-  --pf-border: var(--hr);
+  /* Not --hr: that resolves to --layout-border, which measures under 1.3:1
+     against both --bg and --header-background in each theme - invisible,
+     same WCAG 1.4.11 failure fixed on the account forms (see
+     src/styles/account-form.css). --tx-3 clears 3:1 against both. */
+  --pf-border: var(--tx-3);
   --pf-border-focus: rgb(var(--accent));
   --pf-hover: rgba(var(--accent), 8%);
   --pf-skeleton: var(--bg-2);
