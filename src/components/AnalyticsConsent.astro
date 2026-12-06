@@ -32,7 +32,10 @@ const GA_ID = "G-Y71GMYWZL0";
     gap: var(--space-16);
     padding: var(--space-16);
     background: var(--sidebar-background);
-    border-top: 1px solid var(--layout-border);
+    /* --layout-border measures under 1.3:1 against --site-background in
+       both themes (see src/styles/account-form.css) - --tx-3 clears
+       WCAG 1.4.11's 3:1 minimum for this banner's own boundary. */
+    border-top: 1px solid var(--tx-3);
   }
   /* Astro's scoped-style attribute raises .consent-banner's specificity
      enough to beat the browser's own [hidden] { display: none } default -
@@ -62,7 +65,9 @@ const GA_ID = "G-Y71GMYWZL0";
   }
   #consent-decline {
     background: none;
-    border: 1px solid var(--layout-border);
+    /* Same fix as this banner's own border above - this is a real button
+       (outline style, no fill), so its boundary needs to clear 3:1 too. */
+    border: 1px solid var(--tx-3);
     color: var(--body-text);
   }
   #consent-accept {

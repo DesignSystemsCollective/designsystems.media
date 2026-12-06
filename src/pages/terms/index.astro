@@ -71,7 +71,11 @@ const title = "Terms";
   }
   .legal-draft-notice {
     background: var(--ui-2);
-    border: 1px solid var(--layout-border);
+    /* --layout-border is under 1.2:1 against --ui-2 in both themes.
+       --tx-3 (the account-form.css fix) narrowly misses 3:1 here in light
+       mode since --ui-2 itself is lighter here than --bg is elsewhere -
+       --tx-2 clears 3:1 against --ui-2 with margin in both themes. */
+    border: 1px solid var(--tx-2);
     border-radius: var(--radius-6);
     padding: var(--space-16);
     color: var(--tx-2);

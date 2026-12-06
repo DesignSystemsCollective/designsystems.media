@@ -86,7 +86,10 @@
     right: 0;
     min-width: 160px;
     background: var(--bg);
-    border: 1px solid var(--layout-border);
+    /* --layout-border is nearly indistinguishable from --bg in both themes
+       (under 1.5:1) - see src/styles/account-form.css. --tx-3 clears
+       WCAG 1.4.11's 3:1 minimum against --bg in each. */
+    border: 1px solid var(--tx-3);
     border-radius: var(--radius-8);
     box-shadow: var(--shadow-md);
     padding: var(--space-8);
