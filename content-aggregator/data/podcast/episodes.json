@@ -28,6 +28,34 @@
     "type": "full"
   },
   {
+    "title": "You built the design system, but did you enable your team to use it? With Ashley Zhu and Erin Potter",
+    "description": "<p>You built the design system, but did you enable it? Elyse talks to Ashley Zhu, enablement lead for Capital One’s enterprise design system, and Erin Potter, the system’s director, about designing for what Ashley calls “the click”: the moment the system stops being a tool people have to figure out and becomes one they reach for. Ashley shares what design system practitioners told her about how they learn: most come to the system for convenience, not curiosity, so lead with time savings, let peers do the teaching, and embed the learning into the tools they already use daily. They get into how to teach to different roles and learning styles, turning one-off Slack answers into reusable lessons and docs, and why a healthy system has more people answering each other’s questions. Plus, why education work turns out to have been AI readiness work all along.</p>   <ul>\n<li><p><a href=\"https://www.linkedin.com/in/ashleyrzhu/\">Ashley Zhu on LinkedIn</a></p></li>\n<li><p><a href=\"https://www.linkedin.com/in/the-erin-potter/\">Erin Potter on LinkedIn</a></p></li>\n<li><p><a href=\"https://www.designsystemscollective.com/how-to-teach-your-design-system-4e99a1c2ae2d\">Ashley and Kacey Woods Redwoods survey</a></p></li>\n<li><p><a href=\"https://www.youtube.com/watch?v=f2y3YpttQXU\"><b>Watch The Magic Moment in Design Systems: When Education Clicks at Converge 2026</b></a></p></li>\n</ul>",
+    "podcastTitle": "On Theme: Design Systems in Depth",
+    "episodeUrl": "https://podcasts.beehiiv.com/866d6ac3-e09f-4ea1-a4b7-c6ed281fee46/019d89f3-3428-77c5-b2f5-bc5bb93b6be7/01a253c9-c45c-7c22-a267-3ff2b0c5db26/01a25806-ff8a-7c18-ade6-03df00972c68.mp3",
+    "audioUrl": "https://podcasts.beehiiv.com/866d6ac3-e09f-4ea1-a4b7-c6ed281fee46/019d89f3-3428-77c5-b2f5-bc5bb93b6be7/01a253c9-c45c-7c22-a267-3ff2b0c5db26/01a25806-ff8a-7c18-ade6-03df00972c68.mp3",
+    "publishedAt": "2026-12-09T13:00:00.000Z",
+    "duration": "0:47:37",
+    "durationSeconds": 2857,
+    "episodeImageUrl": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/f8b5f625-99eb-46df-985d-ab644f4a015c/993f3ac7-f4b1-4c4b-aeef-e9c1ae703e23.png?t=1796702645",
+    "podcastImageUrl": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914",
+    "thumbnails": {
+      "high": {
+        "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/f8b5f625-99eb-46df-985d-ab644f4a015c/993f3ac7-f4b1-4c4b-aeef-e9c1ae703e23.png?t=1796702645"
+      },
+      "maxres": {
+        "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914"
+      }
+    },
+    "feedUrl": "https://rss.beehiiv.com/podcasts/019d89f3-3428-77c5-b2f5-bc5bb93b6be7.xml",
+    "feedId": 7065988,
+    "episodeId": 64828641195,
+    "guid": " 01a253c9-c45c-7d73-a1c7-26e17c8d7c9c ",
+    "season": 2,
+    "episode": 6,
+    "explicit": false,
+    "type": "full"
+  },
+  {
     "title": "Recording the why behind design decisions, with Pegah Ahmadi",
     "description": "<p><a target=\"_blank\" href=\"https://www.buzzsprout.com/887923/fan_mail/new\">Send us feedback or episode suggestions.</a></p><p>Design systems are good at capturing artifacts like tokens, components, and docs, and much less good at capturing the decisions behind them. In this episode of Patterns, Chris Strahl talks with Pegah Ahmadi, a design system architect who writes under the name UX Essentialism, about how design decisions live, change, and get lost, and why that matters more now that agents build alongside us.<br/><br/>Pegah traces a three-year question about human authority from a rewatch of Terminator 2 to Magnolia, a decision record layer for design systems. The conversation covers why architecture decision records treat decisions as facts, why a design system is like a city that agents have just moved into, what happens to a designer's departure from the system, and why guardrails matter when it is tempting to approve everything.<br/><br/>We'll explore:</p><ul><li>Why design systems capture artifacts well but struggle to capture the decisions and reasoning behind them</li><li>How a design decision moves through a life cycle, from an idea in one product to an approved part of the design system</li><li>Why recording the why, the scope, and the anti-patterns helps both humans and agents know where a decision stops being valid</li><li>What a designer's departure from the system can teach, whether the designer or the system needs to learn</li><li>Why a system can be highly autonomous and still tightly constrained, and what that means for setting guardrails</li></ul>",
     "podcastTitle": "Patterns Podcast",
@@ -2572,6 +2600,34 @@
     "guid": "Buzzsprout-19083634",
     "season": 2,
     "episode": 53,
+    "explicit": false,
+    "type": "full"
+  },
+  {
+    "title": "Design system quality has a business case now (and it's ... AI?), with Murphy Trueman",
+    "description": "<p>Murphy Trueman joins me to dig into something most design system teams already know but haven't wanted to say out loud: your design system isn't ready for AI. Ambiguous tokens, undocumented rules, and a lack of parity that only works because experienced humans know how to use the system... we've been getting away with it for years. AI just made the bill come due. We discuss what it actually means to treat your design system like a semantic API, how to think about governance, and why the fixes AI demands are ones we probably should have made years ago. Plus, what it means to allow more roles (and LLMs) to build with the system, and and what teams can do right now to get their house in order.</p>",
+    "podcastTitle": "On Theme: Design Systems in Depth",
+    "episodeUrl": "https://podcasts.beehiiv.com/866d6ac3-e09f-4ea1-a4b7-c6ed281fee46/019d89f3-3428-77c5-b2f5-bc5bb93b6be7/01a23390-fd7e-78cc-8414-f2013fc2aee3/01a23390-ff04-7c17-a4a5-bcbd53372cf0.mp3",
+    "audioUrl": "https://podcasts.beehiiv.com/866d6ac3-e09f-4ea1-a4b7-c6ed281fee46/019d89f3-3428-77c5-b2f5-bc5bb93b6be7/01a23390-fd7e-78cc-8414-f2013fc2aee3/01a23390-ff04-7c17-a4a5-bcbd53372cf0.mp3",
+    "publishedAt": "2026-04-27T20:46:00.000Z",
+    "duration": "0:37:12",
+    "durationSeconds": 2232,
+    "episodeImageUrl": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/124c21fc-e135-4ec6-8722-686536b7006d/ontheme-square-murphy-s2e5.png?t=1777264659",
+    "podcastImageUrl": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914",
+    "thumbnails": {
+      "high": {
+        "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/124c21fc-e135-4ec6-8722-686536b7006d/ontheme-square-murphy-s2e5.png?t=1777264659"
+      },
+      "maxres": {
+        "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914"
+      }
+    },
+    "feedUrl": "https://rss.beehiiv.com/podcasts/019d89f3-3428-77c5-b2f5-bc5bb93b6be7.xml",
+    "feedId": 7065988,
+    "episodeId": 64828641196,
+    "guid": " 01a23390-fd7e-718c-b097-22bc54e5eea0 ",
+    "season": 2,
+    "episode": 5,
     "explicit": false,
     "type": "full"
   },
@@ -8590,6 +8646,34 @@
     "feedId": 7065988,
     "episodeId": 31083671855,
     "guid": "Buzzsprout-16258646",
+    "season": 1,
+    "episode": null,
+    "explicit": false,
+    "type": "trailer"
+  },
+  {
+    "title": "On Theme S1 Minisode 1",
+    "description": "<p>Are design systems in the trough of disillusionment? Elyse explores the past decade of design systems and what we're missing in this pre-season one minisode. </p>",
+    "podcastTitle": "On Theme: Design Systems in Depth",
+    "episodeUrl": "https://podcasts.beehiiv.com/866d6ac3-e09f-4ea1-a4b7-c6ed281fee46/019d89f3-3428-77c5-b2f5-bc5bb93b6be7/019d89f6-be44-70b2-b674-1186eb00c1a0/01a2339c-7af9-7e12-a6e8-47443268744f.mp3",
+    "audioUrl": "https://podcasts.beehiiv.com/866d6ac3-e09f-4ea1-a4b7-c6ed281fee46/019d89f3-3428-77c5-b2f5-bc5bb93b6be7/019d89f6-be44-70b2-b674-1186eb00c1a0/01a2339c-7af9-7e12-a6e8-47443268744f.mp3",
+    "publishedAt": "2024-12-12T18:00:00.000Z",
+    "duration": "0:08:12",
+    "durationSeconds": 492,
+    "episodeImageUrl": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914",
+    "podcastImageUrl": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914",
+    "thumbnails": {
+      "high": {
+        "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914"
+      },
+      "maxres": {
+        "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/254eca37-9a79-41e3-a602-011979baca0c/podcast_import_artwork_20260414-195-f64az2.jpg?t=1776135914"
+      }
+    },
+    "feedUrl": "https://rss.beehiiv.com/podcasts/019d89f3-3428-77c5-b2f5-bc5bb93b6be7.xml",
+    "feedId": 7065988,
+    "episodeId": 64828641222,
+    "guid": " Buzzsprout-16258646 ",
     "season": 1,
     "episode": null,
     "explicit": false,
