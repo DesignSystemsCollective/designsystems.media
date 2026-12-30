@@ -28,6 +28,34 @@
     "type": "full"
   },
   {
+    "title": "Building Silt w/ Artemi Vaarakallio | Wireframe Live",
+    "description": "<p><a href='https://youtube.com/@designsyshouse'>https://youtube.com/@designsyshouse</a></p>\n",
+    "podcastTitle": "Wireframe by Design Systems House",
+    "episodeUrl": "https://mcdn.podbean.com/mf/web/6ddere4vjpu443wp/yt_video_nFVyVtLGY1Q_2i7psa.mp3",
+    "audioUrl": "https://mcdn.podbean.com/mf/web/6ddere4vjpu443wp/yt_video_nFVyVtLGY1Q_2i7psa.mp3",
+    "publishedAt": "2026-12-11T21:37:58.000Z",
+    "duration": "1:04:04",
+    "durationSeconds": 3844,
+    "episodeImageUrl": "https://pbcdn1.podbean.com/imglogo/ep-logo/pbblog20951198/d2d144c5195d30324bc337b37723845c.jpg",
+    "podcastImageUrl": "https://pbcdn1.podbean.com/imglogo/image-logo/20951198/album-cover.png",
+    "thumbnails": {
+      "high": {
+        "url": "https://pbcdn1.podbean.com/imglogo/ep-logo/pbblog20951198/d2d144c5195d30324bc337b37723845c.jpg"
+      },
+      "maxres": {
+        "url": "https://pbcdn1.podbean.com/imglogo/image-logo/20951198/album-cover.png"
+      }
+    },
+    "feedUrl": "https://feed.podbean.com/designsyshouse/feed.xml",
+    "feedId": 7394197,
+    "episodeId": 65362877320,
+    "guid": "yt:video:nFVyVtLGY1Q",
+    "season": null,
+    "episode": null,
+    "explicit": false,
+    "type": "full"
+  },
+  {
     "title": "You built the design system, but did you enable your team to use it? With Ashley Zhu and Erin Potter",
     "description": "<p>You built the design system, but did you enable it? Elyse talks to Ashley Zhu, enablement lead for Capital One’s enterprise design system, and Erin Potter, the system’s director, about designing for what Ashley calls “the click”: the moment the system stops being a tool people have to figure out and becomes one they reach for. Ashley shares what design system practitioners told her about how they learn: most come to the system for convenience, not curiosity, so lead with time savings, let peers do the teaching, and embed the learning into the tools they already use daily. They get into how to teach to different roles and learning styles, turning one-off Slack answers into reusable lessons and docs, and why a healthy system has more people answering each other’s questions. Plus, why education work turns out to have been AI readiness work all along.</p>   <ul>\n<li><p><a href=\"https://www.linkedin.com/in/ashleyrzhu/\">Ashley Zhu on LinkedIn</a></p></li>\n<li><p><a href=\"https://www.linkedin.com/in/the-erin-potter/\">Erin Potter on LinkedIn</a></p></li>\n<li><p><a href=\"https://www.designsystemscollective.com/how-to-teach-your-design-system-4e99a1c2ae2d\">Ashley and Kacey Woods Redwoods survey</a></p></li>\n<li><p><a href=\"https://www.youtube.com/watch?v=f2y3YpttQXU\"><b>Watch The Magic Moment in Design Systems: When Education Clicks at Converge 2026</b></a></p></li>\n</ul>",
     "podcastTitle": "On Theme: Design Systems in Depth",
