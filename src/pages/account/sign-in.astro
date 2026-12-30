@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Title from "../../components/Title.astro";
+import Turnstile from "../../components/Turnstile.astro";
+import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import "../../styles/account-form.css";
+
+export const prerender = false;
+
+if (!ACCOUNTS_ENABLED) {
+  return new Response(null, { status: 404 });
+}
+
+const title = "Sign in";
+---
+
+<BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
+  <Title>{title}</Title>
+  <div class="account-form-wrapper">
+    <p class="account-form-success" id="sign-in-notice" role="status" hidden>
+      Your account has been deleted.
+    </p>
+    <form id="sign-in-form" class="account-form">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required />
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      />
+
+      <Turnstile />
+
+      <p class="account-form-error" id="sign-in-error" hidden></p>
+
+      <button type="submit">Sign in</button>
+    </form>
+    <p class="account-form-switch">
+      <a href="/account/forgot-password/">Forgot your password?</a>
+    </p>
+    <p class="account-form-switch">
+      Don't have an account? <a href="/account/sign-up/">Sign up</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  /* This page's success message is followed by nothing else, so it keeps
+     its own bottom margin instead of the shared rule's margin: 0. */
+  .account-form-success {
+    margin: 0 0 var(--space-16);
+  }
+  .account-form-switch {
+    margin-top: var(--space-16);
+    font-size: var(--font-size-14);
+    color: var(--tx-2);
+    text-align: center;
+  }
+</style>
+
+<script>
+  import { supabase } from "../../lib/supabase/client";
+  import { safeLocalPath } from "../../lib/safeRedirect";
+
+  const form = document.querySelector<HTMLFormElement>("#sign-in-form");
+  const errorEl = document.querySelector<HTMLElement>("#sign-in-error");
+  const noticeEl = document.querySelector<HTMLElement>("#sign-in-notice");
+
+  // The settings page sends people here after they delete their account.
+  if (new URLSearchParams(window.location.search).get("notice") === "deleted") {
+    if (noticeEl) noticeEl.hidden = false;
+  }
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (errorEl) errorEl.hidden = true;
+
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement)
+      .value;
+    const captchaToken = (
+      form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken },
+      });
+      if (error) {
+        if (errorEl) {
+          errorEl.textContent = error.message;
+          errorEl.hidden = false;
+        }
+        return;
+      }
+    } catch (err) {
+      console.error("Sign in failed", err);
+      if (errorEl) {
+        errorEl.textContent = "Couldn't reach the account service.";
+        errorEl.hidden = false;
+      }
+      return;
+    }
+
+    // "redirect" comes from the URL's query string, so it is untrusted (an
+    // attacker-crafted link could otherwise bounce a signed-in user to an
+    // external site). safeLocalPath only returns a path on our own origin.
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    window.location.href = safeLocalPath(
+      redirect,
+      window.location.origin,
+      "/account/profile/"
+    );
+  });
+</script>

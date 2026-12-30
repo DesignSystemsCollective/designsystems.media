@@ -16,7 +16,14 @@ export default defineConfig({
         // /dev/ - internal-only pages (e.g. the visual-regression card
         // fixture route added in Phase 6a) that should never be indexed
         // or listed.
-        return !/video/.test(page) && !/\/dev\//.test(page);
+        // /account/ and /@ - signed-in pages and user-generated profiles.
+        // They also send noindex, but there is no reason to list them.
+        return (
+          !/video/.test(page) &&
+          !/\/dev\//.test(page) &&
+          !/\/account\//.test(page) &&
+          !/\/@/.test(page)
+        );
       },
     }),
     pagefind(),
@@ -35,7 +42,15 @@ export default defineConfig({
   // benefit to the on-the-fly CDN transform anyway - opt back into
   // Astro's built-in (sharp-based) image service, which processes and
   // embeds final images at build time like it always has.
-  adapter: netlify({ imageCDN: false }),
+  adapter: netlify({
+    imageCDN: false,
+    // The adapter's local Edge Functions emulation spawns a Deno subprocess
+    // with a `--allow-scripts` flag that newer Deno CLIs (2.x) reject on
+    // `deno eval`, breaking `astro dev` with an unhandled rejection. Nothing
+    // in this project uses custom edge functions or Astro sessions, so
+    // there's no emulation to lose by turning it off locally.
+    devFeatures: { edgeFunctions: false },
+  }),
   trailingSlash: "always",
   exclude: ["src/pages/generate-social-mosaics.astro"],
   // Astro 7 changes the default from `true` (HTML-aware compression, which

@@ -1,0 +1,379 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AccountSidebar from "../../components/AccountSidebar.astro";
+import Title from "../../components/Title.astro";
+import Turnstile from "../../components/Turnstile.astro";
+import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import { NEW_PASSWORD_MIN } from "../../lib/accountSettings";
+import "../../styles/account-form.css";
+
+export const prerender = false;
+
+if (!ACCOUNTS_ENABLED) {
+  return new Response(null, { status: 404 });
+}
+
+const title = "Settings";
+---
+
+<BaseLayout sidebar={true} metadataProps={{ title, noindex: true }}>
+  <Fragment slot="sidebar"><AccountSidebar active="settings" /></Fragment>
+  <Title>{title}</Title>
+  <div class="account-form-wrapper" id="settings-wrapper" hidden>
+    <section aria-labelledby="password-heading">
+      <h2 id="password-heading">Change password</h2>
+      <form id="password-form" class="account-form">
+        <label for="current-password-for-password">Current password</label>
+        <input
+          id="current-password-for-password"
+          name="current_password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <label for="new-password">New password</label>
+        <input
+          id="new-password"
+          name="new_password"
+          type="password"
+          autocomplete="new-password"
+          minlength={NEW_PASSWORD_MIN}
+          required
+        />
+
+        <label for="confirm-new-password">Confirm new password</label>
+        <input
+          id="confirm-new-password"
+          name="confirm_new_password"
+          type="password"
+          autocomplete="new-password"
+          minlength={NEW_PASSWORD_MIN}
+          required
+        />
+
+        <Turnstile />
+
+        <p class="account-form-error" id="password-error" role="alert" hidden></p>
+        <p class="account-form-success" id="password-success" role="status" hidden></p>
+
+        <button type="submit">Change password</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="email-heading">
+      <h2 id="email-heading">Change email</h2>
+      <p class="account-form-intro">
+        Changing your email needs confirmation from both your current
+        address and the new one. Your sign-in email stays the same until
+        you click the link in both.
+      </p>
+      <form id="email-form" class="account-form">
+        <label for="current-password-for-email">Current password</label>
+        <input
+          id="current-password-for-email"
+          name="current_password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <label for="new-email">New email</label>
+        <input
+          id="new-email"
+          name="new_email"
+          type="email"
+          autocomplete="email"
+          required
+        />
+
+        <Turnstile withScript={false} />
+
+        <p class="account-form-error" id="email-error" role="alert" hidden></p>
+        <p class="account-form-success" id="email-success" role="status" hidden></p>
+
+        <button type="submit">Change email</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="delete-heading" class="danger-zone">
+      <h2 id="delete-heading">Delete account</h2>
+      <p class="account-form-intro">
+        This permanently deletes your account, your public profile, and your
+        watch later list. It can't be undone.
+      </p>
+      <form id="delete-form" class="account-form">
+        <label for="confirm">Type <strong>delete</strong> to confirm</label>
+        <input
+          id="confirm"
+          name="confirm"
+          type="text"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+
+        <p class="account-form-error" id="delete-error" role="alert" hidden></p>
+
+        <button type="submit" id="delete-button" disabled>Delete my account</button>
+      </form>
+    </section>
+  </div>
+  <p class="account-form-error settings-load-error" id="settings-error" role="alert" hidden></p>
+</BaseLayout>
+
+<style>
+  .account-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .account-form-wrapper section + section {
+    margin-top: var(--space-32);
+  }
+  .account-form-wrapper section h2 {
+    margin: 0 0 var(--space-8);
+    font-size: var(--font-size-20);
+  }
+</style>
+<style>
+  .danger-zone {
+    border: 1px solid #e5484d;
+    border-radius: var(--radius-6);
+    padding: var(--space-16);
+  }
+  .danger-zone .account-form button {
+    background: #e5484d;
+  }
+  .danger-zone .account-form button:hover:not(:disabled) {
+    background: #cd2b31;
+  }
+  .settings-load-error {
+    text-align: center;
+    padding: var(--space-32) var(--space-16);
+  }
+</style>
+
+<script>
+  import { supabase } from "../../lib/supabase/client";
+  import { describeAccountChangeError, validateNewPassword } from "../../lib/accountSettings";
+
+  const wrapper = document.querySelector<HTMLElement>("#settings-wrapper");
+  const loadErrorEl = document.querySelector<HTMLElement>("#settings-error");
+  const form = document.querySelector<HTMLFormElement>("#delete-form");
+  const confirmInput = document.querySelector<HTMLInputElement>("#confirm");
+  const button = document.querySelector<HTMLButtonElement>("#delete-button");
+  const errorEl = document.querySelector<HTMLElement>("#delete-error");
+
+  const passwordForm = document.querySelector<HTMLFormElement>("#password-form");
+  const passwordErrorEl = document.querySelector<HTMLElement>("#password-error");
+  const passwordSuccessEl = document.querySelector<HTMLElement>("#password-success");
+
+  const emailForm = document.querySelector<HTMLFormElement>("#email-form");
+  const emailErrorEl = document.querySelector<HTMLElement>("#email-error");
+  const emailSuccessEl = document.querySelector<HTMLElement>("#email-success");
+
+  // Filled in by init() once the session loads - both forms below need it
+  // to check the current password with signInWithPassword, the only call
+  // that actually verifies it (there is no separate "check my password"
+  // endpoint).
+  let currentEmail: string | null = null;
+
+  async function init() {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        window.location.href = `/account/sign-in/?redirect=${encodeURIComponent(
+          window.location.pathname
+        )}`;
+        return;
+      }
+      currentEmail = data.session.user.email ?? null;
+      if (wrapper) wrapper.hidden = false;
+    } catch (err) {
+      console.error("Failed to check session", err);
+      if (loadErrorEl) {
+        loadErrorEl.textContent = "Couldn't reach the account service.";
+        loadErrorEl.hidden = false;
+      }
+    }
+  }
+
+  // Returns the signInWithPassword error, or null when the password is
+  // correct. supabase/config.toml's [auth.captcha] applies to this call
+  // the same as it does to sign-up/sign-in/forgot-password, so it needs
+  // its own Turnstile token - there's no separate "check my password"
+  // endpoint that skips the captcha check.
+  async function verifyCurrentPassword(
+    password: string,
+    captchaToken: string | undefined
+  ): Promise<{ message?: string; status?: number } | null> {
+    if (!currentEmail) return { message: "No active session" };
+    const { error } = await supabase.auth.signInWithPassword({
+      email: currentEmail,
+      password,
+      options: { captchaToken },
+    });
+    return error;
+  }
+
+  passwordForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (passwordErrorEl) passwordErrorEl.hidden = true;
+    if (passwordSuccessEl) passwordSuccessEl.hidden = true;
+
+    const currentPassword = (
+      passwordForm.elements.namedItem("current_password") as HTMLInputElement
+    ).value;
+    const newPassword = (
+      passwordForm.elements.namedItem("new_password") as HTMLInputElement
+    ).value;
+    const confirmNewPassword = (
+      passwordForm.elements.namedItem("confirm_new_password") as HTMLInputElement
+    ).value;
+    const captchaToken = (
+      passwordForm.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
+
+    const problem = validateNewPassword(newPassword, confirmNewPassword);
+    if (problem) {
+      if (passwordErrorEl) {
+        passwordErrorEl.textContent = problem;
+        passwordErrorEl.hidden = false;
+      }
+      return;
+    }
+
+    try {
+      const verifyError = await verifyCurrentPassword(currentPassword, captchaToken);
+      if (verifyError) {
+        if (passwordErrorEl) {
+          passwordErrorEl.textContent = describeAccountChangeError(verifyError);
+          passwordErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        if (passwordErrorEl) {
+          passwordErrorEl.textContent = describeAccountChangeError(error);
+          passwordErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      if (passwordSuccessEl) {
+        passwordSuccessEl.textContent = "Your password has been changed.";
+        passwordSuccessEl.hidden = false;
+      }
+      passwordForm.reset();
+    } catch (err) {
+      console.error("Password change failed", err);
+      if (passwordErrorEl) {
+        passwordErrorEl.textContent =
+          "Couldn't reach the account service. Nothing was changed.";
+        passwordErrorEl.hidden = false;
+      }
+    }
+  });
+
+  emailForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (emailErrorEl) emailErrorEl.hidden = true;
+    if (emailSuccessEl) emailSuccessEl.hidden = true;
+
+    const currentPassword = (
+      emailForm.elements.namedItem("current_password") as HTMLInputElement
+    ).value;
+    const newEmail = (
+      emailForm.elements.namedItem("new_email") as HTMLInputElement
+    ).value.trim();
+    const captchaToken = (
+      emailForm.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
+
+    try {
+      const verifyError = await verifyCurrentPassword(currentPassword, captchaToken);
+      if (verifyError) {
+        if (emailErrorEl) {
+          emailErrorEl.textContent = describeAccountChangeError(verifyError);
+          emailErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({ email: newEmail });
+      if (error) {
+        if (emailErrorEl) {
+          emailErrorEl.textContent = describeAccountChangeError(error);
+          emailErrorEl.hidden = false;
+        }
+        return;
+      }
+
+      if (emailSuccessEl) {
+        emailSuccessEl.textContent =
+          "Check both your current and new email for a confirmation link. Your sign-in email won't change until you click both.";
+        emailSuccessEl.hidden = false;
+      }
+      emailForm.reset();
+    } catch (err) {
+      console.error("Email change failed", err);
+      if (emailErrorEl) {
+        emailErrorEl.textContent =
+          "Couldn't reach the account service. Nothing was changed.";
+        emailErrorEl.hidden = false;
+      }
+    }
+  });
+
+  // The button stays disabled until the confirmation word is typed, so a
+  // stray click cannot delete an account.
+  confirmInput?.addEventListener("input", () => {
+    if (button) {
+      button.disabled = confirmInput.value.trim().toLowerCase() !== "delete";
+    }
+  });
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (errorEl) errorEl.hidden = true;
+    if (confirmInput?.value.trim().toLowerCase() !== "delete") return;
+
+    if (button) button.disabled = true;
+    try {
+      // delete_my_account() is a database function (see
+      // supabase/migrations/20261204011600_delete_my_account.sql). It only
+      // ever deletes the caller's own account.
+      const { error } = await supabase.rpc("delete_my_account");
+      if (error) {
+        console.error("Account deletion failed", error);
+        if (errorEl) {
+          errorEl.textContent =
+            "Couldn't delete your account. Nothing was changed. Try again in a moment.";
+          errorEl.hidden = false;
+        }
+        if (button) button.disabled = false;
+        return;
+      }
+
+      // The account is gone on the server, so a normal sign-out request
+      // would fail. "local" only clears this browser's stored session.
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch (err) {
+        console.error("Failed to clear the local session", err);
+      }
+      window.location.href = "/account/sign-in/?notice=deleted";
+    } catch (err) {
+      console.error("Account deletion failed", err);
+      if (errorEl) {
+        errorEl.textContent = "Couldn't reach the account service. Nothing was changed.";
+        errorEl.hidden = false;
+      }
+      if (button) button.disabled = false;
+    }
+  });
+
+  init();
+</script>

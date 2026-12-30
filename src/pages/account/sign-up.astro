@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Title from "../../components/Title.astro";
+import Turnstile from "../../components/Turnstile.astro";
+import { ACCOUNTS_ENABLED } from "../../lib/flags";
+import "../../styles/account-form.css";
+
+export const prerender = false;
+
+if (!ACCOUNTS_ENABLED) {
+  return new Response(null, { status: 404 });
+}
+
+const title = "Sign up";
+---
+
+<BaseLayout sidebar={false} metadataProps={{ title, noindex: true }}>
+  <Title>{title}</Title>
+  <div class="account-form-wrapper">
+    <form id="sign-up-form" class="account-form">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required />
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      />
+
+      <Turnstile />
+
+      <p class="account-form-error" id="sign-up-error" hidden></p>
+      <p class="account-form-success" id="sign-up-success" hidden></p>
+
+      <p class="account-form-legal">
+        By signing up, you agree to the <a href="/terms/">terms</a> and
+        <a href="/privacy/">privacy policy</a>.
+      </p>
+
+      <button type="submit">Sign up</button>
+    </form>
+    <p class="account-form-switch">
+      Already have an account? <a href="/account/sign-in/">Sign in</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .account-form-switch {
+    margin-top: var(--space-16);
+    font-size: var(--font-size-14);
+    color: var(--tx-2);
+    text-align: center;
+  }
+  .account-form-legal {
+    margin: var(--space-8) 0 0;
+    font-size: var(--font-size-13);
+    color: var(--tx-3);
+  }
+</style>
+
+<script>
+  import { supabase } from "../../lib/supabase/client";
+
+  const form = document.querySelector<HTMLFormElement>("#sign-up-form");
+  const errorEl = document.querySelector<HTMLElement>("#sign-up-error");
+  const successEl = document.querySelector<HTMLElement>("#sign-up-success");
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (errorEl) errorEl.hidden = true;
+    if (successEl) successEl.hidden = true;
+
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement)
+      .value;
+    // Dropped into the form by the Turnstile widget once solved (see
+    // components/Turnstile.astro) - supabase/config.toml's [auth.captcha]
+    // rejects the request if this is missing or invalid.
+    const captchaToken = (
+      form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null
+    )?.value;
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { captchaToken },
+      });
+      if (error) {
+        if (errorEl) {
+          errorEl.textContent = error.message;
+          errorEl.hidden = false;
+        }
+        return;
+      }
+
+      // Email confirmation is required, so there's no session yet - tell
+      // the user to check their inbox instead of redirecting as if
+      // signed in.
+      if (!data.session && successEl) {
+        successEl.textContent = "Check your email to confirm your account.";
+        successEl.hidden = false;
+        form.reset();
+        return;
+      }
+
+      window.location.href = "/account/profile/";
+    } catch (err) {
+      console.error("Sign up failed", err);
+      if (errorEl) {
+        errorEl.textContent = "Couldn't reach the account service.";
+        errorEl.hidden = false;
+      }
+    }
+  });
+</script>

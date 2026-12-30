@@ -1,4 +1,5 @@
 ---
+import AnalyticsConsent from "../components/AnalyticsConsent.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Sponsors from "../components/Sponsors.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
@@ -29,14 +30,16 @@ const { sidebar, fullWidth, metadataProps } = Astro.props;
       image={metadataProps?.image}
       canonicalURL={metadataProps?.canonicalURL}
       video={metadataProps?.video}
+      noindex={metadataProps?.noindex}
     />
   </head>
 
   <body>
+    <AnalyticsConsent />
     <Header title={SITE_TITLE} />
     <main class:list={{ "full-width": fullWidth }}>
       <section class:list={["site-wrapper", { "with-sidebar": sidebar }]}>
-        {sidebar && <Sidebar />}
+        {sidebar && (Astro.slots.has("sidebar") ? <slot name="sidebar" /> : <Sidebar />)}
         <section class="main-page">
           <div class="content">
             <slot />
